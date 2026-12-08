@@ -1,36 +1,54 @@
 import { VARIANTS, type VariantKey } from '../data/site'
+import { clampQty, type CartState } from './cart'
 
 const STORAGE_KEY = 'hapi-cart'
 
-export type StoredCart = {
-  variantKey: VariantKey
-  cartCount: number
+export function defaultCart(): CartState {
+  return { version: 1, variantKey: 'peach', lines: [] }
 }
 
-/** Reads the cart defensively: corrupt or partial data never breaks the app. */
-export function readCart(storage: Pick<Storage, 'getItem'>): StoredCart | null {
+function isVariantKey(value: unknown): value is VariantKey {
+  return typeof value === 'string' && VARIANTS.some((variant) => variant.key === value)
+}
+
+/** Reads the cart defensively, migrating the original count-based shape on sight. */
+export function readCart(storage: Pick<Storage, 'getItem'>): CartState {
   try {
     const raw = storage.getItem(STORAGE_KEY)
-    if (!raw) return null
+    if (!raw) return defaultCart()
 
-    const parsed = JSON.parse(raw) as Partial<StoredCart>
-    const variantKey =
-      typeof parsed.variantKey === 'string' &&
-      VARIANTS.some((variant) => variant.key === parsed.variantKey)
-        ? (parsed.variantKey as VariantKey)
-        : 'peach'
-    const cartCount =
-      typeof parsed.cartCount === 'number' && Number.isFinite(parsed.cartCount)
-        ? Math.max(0, Math.floor(parsed.cartCount))
-        : 0
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    const variantKey = isVariantKey(parsed.variantKey) ? parsed.variantKey : 'peach'
 
-    return { variantKey, cartCount }
+    if (typeof parsed.cartCount === 'number' && Number.isFinite(parsed.cartCount)) {
+      const qty = Math.max(0, Math.floor(parsed.cartCount))
+      return {
+        version: 1,
+        variantKey,
+        lines: qty > 0 ? [{ key: variantKey, qty: clampQty(qty) }] : [],
+      }
+    }
+
+    const lines = Array.isArray(parsed.lines)
+      ? parsed.lines.flatMap((line) => {
+          if (typeof line !== 'object' || line === null) return []
+          const candidate = line as Record<string, unknown>
+          if (!isVariantKey(candidate.key)) return []
+          const qty =
+            typeof candidate.qty === 'number' && Number.isFinite(candidate.qty)
+              ? clampQty(candidate.qty)
+              : 1
+          return [{ key: candidate.key, qty }]
+        })
+      : []
+
+    return { version: 1, variantKey, lines }
   } catch {
-    return null
+    return defaultCart()
   }
 }
 
-export function writeCart(storage: Pick<Storage, 'setItem'>, cart: StoredCart): void {
+export function writeCart(storage: Pick<Storage, 'setItem'>, cart: CartState): void {
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(cart))
   } catch {

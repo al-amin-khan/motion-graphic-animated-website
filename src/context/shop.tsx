@@ -1,17 +1,28 @@
-import { useCallback, useEffect, useMemo, useReducer, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import type { VariantKey } from '../data/site'
-import { cartReducer, type CartState } from '../lib/cart'
-import { readCart, writeCart } from '../lib/cart-storage'
+import { cartReducer, lineCount, type CartState } from '../lib/cart'
+import { defaultCart, readCart, writeCart } from '../lib/cart-storage'
 import { ShopContext } from './shop-context'
 
 function initialCart(): CartState {
-  if (typeof window === 'undefined') return { variantKey: 'peach', cartCount: 0 }
-  return readCart(window.localStorage) ?? { variantKey: 'peach', cartCount: 0 }
+  if (typeof window === 'undefined') return defaultCart()
+  return readCart(window.localStorage)
 }
 
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [cart, dispatch] = useReducer(cartReducer, undefined, initialCart)
-  const { variantKey, cartCount } = cart
+  const [isCartOpen, setCartOpen] = useState(false)
+  const cartTriggerRef = useRef<HTMLElement | null>(null)
+  const { variantKey } = cart
+  const cartCount = lineCount(cart)
 
   useEffect(() => {
     writeCart(window.localStorage, cart)
@@ -21,13 +32,56 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'setVariant', key })
   }, [])
 
-  const addToCart = useCallback((qty: number) => {
-    dispatch({ type: 'add', qty })
+  const addToCart = useCallback(
+    (qty: number) => {
+      dispatch({ type: 'add', key: cart.variantKey, qty })
+    },
+    [cart.variantKey],
+  )
+
+  const setQty = useCallback((key: VariantKey, qty: number) => {
+    dispatch({ type: 'setQty', key, qty })
+  }, [])
+
+  const removeLine = useCallback((key: VariantKey) => {
+    dispatch({ type: 'remove', key })
+  }, [])
+
+  const openCart = useCallback((trigger?: HTMLElement | null) => {
+    cartTriggerRef.current = trigger ?? null
+    setCartOpen(true)
+  }, [])
+
+  const closeCart = useCallback(() => {
+    setCartOpen(false)
+    cartTriggerRef.current?.focus()
   }, [])
 
   const value = useMemo(
-    () => ({ variantKey, setVariantKey, cartCount, addToCart }),
-    [variantKey, cartCount, setVariantKey, addToCart],
+    () => ({
+      variantKey,
+      setVariantKey,
+      cart,
+      cartCount,
+      addToCart,
+      setQty,
+      removeLine,
+      isCartOpen,
+      openCart,
+      closeCart,
+    }),
+    [
+      variantKey,
+      setVariantKey,
+      cart,
+      cartCount,
+      addToCart,
+      setQty,
+      removeLine,
+      isCartOpen,
+      openCart,
+      closeCart,
+    ],
   )
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>

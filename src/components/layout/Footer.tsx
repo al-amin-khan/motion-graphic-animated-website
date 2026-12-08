@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { FOOTER_LINKS, SECTION_COPY } from '../../data/site'
-import { scrollToId, scrollToTop } from '../../lib/scroll'
+import { scrollToFaq, scrollToId, scrollToTop } from '../../lib/scroll'
 import { Logo } from '../brand/Logo'
 import { Button } from '../ui/Button'
 import { Eyebrow } from '../ui/Eyebrow'
@@ -37,6 +37,9 @@ export function Footer() {
             <h2 className="mt-5 max-w-md text-[clamp(2rem,4.2vw,3.2rem)] leading-[1.02] text-cream">
               {SECTION_COPY.footer.heading}
             </h2>
+            <span className="mt-3 inline-flex rounded-full border-2 border-cream/25 px-3 py-1 font-display text-[0.58rem] font-bold tracking-[0.18em] text-cream/55 uppercase">
+              Demo form
+            </span>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream/60">
               {SECTION_COPY.footer.intro}
             </p>
@@ -78,7 +81,7 @@ export function Footer() {
                 }
               >
                 {status === 'error' && 'That email looks a little off. One more try?'}
-                {status === 'success' && 'You are in. Check your inbox for a very calm hello.'}
+                {status === 'success' && 'Demo only — no email was sent and nothing was stored.'}
                 {status === 'idle' && 'No spam. No daily drip. Promise.'}
               </p>
             </form>
@@ -126,10 +129,10 @@ export function Footer() {
                 </li>
                 <li>
                   <a
-                    href="#faq"
+                    href="#faq-shipping"
                     onClick={(event) => {
                       event.preventDefault()
-                      scrollToId('faq')
+                      scrollToFaq('shipping')
                     }}
                     className="text-sm font-medium text-cream/75 transition-colors hover:text-cream"
                   >
@@ -138,10 +141,10 @@ export function Footer() {
                 </li>
                 <li>
                   <a
-                    href="#faq"
+                    href="#faq-warranty"
                     onClick={(event) => {
                       event.preventDefault()
-                      scrollToId('faq')
+                      scrollToFaq('warranty')
                     }}
                     className="text-sm font-medium text-cream/75 transition-colors hover:text-cream"
                   >

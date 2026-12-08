@@ -19,6 +19,12 @@ export function scrollToId(id: string) {
   }
 }
 
+/** Ask the FAQ section to open a specific answer, then scroll it into view. */
+export function scrollToFaq(id: string) {
+  window.dispatchEvent(new CustomEvent('hapi:faq', { detail: { id } }))
+  scrollToId('faq')
+}
+
 export function scrollToTop() {
   if (lenis) lenis.scrollTo(0, { duration: 1.2 })
   else window.scrollTo({ top: 0, behavior: 'smooth' })

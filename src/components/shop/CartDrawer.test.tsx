@@ -1,0 +1,71 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { ShopProvider } from '../../context/shop'
+import { Nav } from '../layout/Nav'
+import { CartDrawer } from './CartDrawer'
+
+function renderShop() {
+  return render(
+    <ShopProvider>
+      <Nav />
+      <CartDrawer />
+    </ShopProvider>,
+  )
+}
+
+async function openBag(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('link', { name: /shopping bag/i }))
+}
+
+describe('CartDrawer', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    window.localStorage.setItem(
+      'hapi-cart',
+      JSON.stringify({
+        version: 1,
+        variantKey: 'mint',
+        lines: [
+          { key: 'mint', qty: 2 },
+          { key: 'peach', qty: 1 },
+        ],
+      }),
+    )
+  })
+
+  it('opens from the bag button and shows each line with its subtotal', async () => {
+    const user = userEvent.setup()
+    renderShop()
+
+    await openBag(user)
+
+    expect(screen.getByRole('dialog', { name: 'Your bag' })).toBeInTheDocument()
+    expect(screen.getByText('Mint Condition')).toBeInTheDocument()
+    expect(screen.getByText('Peachy Keen')).toBeInTheDocument()
+    expect(screen.getByText('$126')).toBeInTheDocument()
+  })
+
+  it('closes the drawer on Escape and restores focus to the bag button', async () => {
+    const user = userEvent.setup()
+    renderShop()
+    const bag = screen.getByRole('link', { name: /shopping bag/i })
+
+    await openBag(user)
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(bag).toHaveFocus()
+  })
+
+  it('removes a line and updates the subtotal', async () => {
+    const user = userEvent.setup()
+    renderShop()
+
+    await openBag(user)
+    await user.click(screen.getByRole('button', { name: 'Remove Peachy Keen' }))
+
+    expect(screen.queryByText('Peachy Keen')).not.toBeInTheDocument()
+    expect(screen.getByText('$84')).toBeInTheDocument()
+  })
+})
