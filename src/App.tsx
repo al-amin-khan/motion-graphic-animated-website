@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import Lenis from 'lenis'
+import { CartDrawer } from './components/shop/CartDrawer'
 import { Footer } from './components/layout/Footer'
 import { Nav } from './components/layout/Nav'
 import { Preloader } from './components/layout/Preloader'
@@ -71,6 +72,7 @@ export default function App() {
       <div className="grain-overlay" aria-hidden="true" />
       <Preloader />
       <Nav />
+      <CartDrawer />
 
       <main id="main">
         <Hero />

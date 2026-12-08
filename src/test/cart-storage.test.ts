@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { CartState } from '../lib/cart'
 import { readCart, writeCart } from '../lib/cart-storage'
 
 function fakeStore(initial?: string) {
@@ -11,31 +12,48 @@ function fakeStore(initial?: string) {
   }
 }
 
+const DEFAULT: CartState = { version: 1, variantKey: 'peach', lines: [] }
+
 describe('readCart', () => {
-  it('returns null when nothing is stored', () => {
-    expect(readCart(fakeStore())).toBeNull()
-  })
-
-  it('reads a valid cart', () => {
-    const store = fakeStore('{"variantKey":"mint","cartCount":3}')
-    expect(readCart(store)).toEqual({ variantKey: 'mint', cartCount: 3 })
-  })
-
-  it('ignores invalid stored values', () => {
-    expect(readCart(fakeStore('{'))).toBeNull()
-    expect(readCart(fakeStore('{"variantKey":"nope","cartCount":-4}'))).toEqual({
-      variantKey: 'peach',
-      cartCount: 0,
+  it('migrates a legacy cart', () => {
+    const store = fakeStore('{"variantKey":"mint","cartCount":2}')
+    expect(readCart(store)).toEqual({
+      version: 1,
+      variantKey: 'mint',
+      lines: [{ key: 'mint', qty: 2 }],
     })
-    expect(readCart(fakeStore('{"variantKey":"oat","cartCount":null}'))).toEqual({
+  })
+
+  it('returns the default for empty or corrupt storage', () => {
+    expect(readCart(fakeStore())).toEqual(DEFAULT)
+    expect(readCart(fakeStore('{'))).toEqual(DEFAULT)
+    expect(readCart(fakeStore('{"variantKey":"nope","cartCount":-4}'))).toEqual(DEFAULT)
+  })
+
+  it('drops unknown variants and clamps qty', () => {
+    const raw = JSON.stringify({
+      version: 1,
       variantKey: 'oat',
-      cartCount: 0,
+      lines: [
+        { key: 'nope', qty: 2 },
+        { key: 'mint', qty: -3 },
+      ],
+    })
+    expect(readCart(fakeStore(raw))).toEqual({
+      version: 1,
+      variantKey: 'oat',
+      lines: [{ key: 'mint', qty: 1 }],
     })
   })
 
-  it('round-trips a cart', () => {
+  it('round-trips a versioned cart', () => {
     const store = fakeStore()
-    writeCart(store, { variantKey: 'peach', cartCount: 2 })
-    expect(readCart(store)).toEqual({ variantKey: 'peach', cartCount: 2 })
+    const cart: CartState = {
+      version: 1,
+      variantKey: 'mint',
+      lines: [{ key: 'mint', qty: 3 }],
+    }
+    writeCart(store, cart)
+    expect(readCart(store)).toEqual(cart)
   })
 })
