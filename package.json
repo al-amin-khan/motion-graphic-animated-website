@@ -47,5 +47,13 @@
   },
   "allowScripts": {
     "lefthook@2.3.2": true
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/al-amin-khan/motion-graphic-animated-website.git"
+  },
+  "bugs": {
+    "url": "https://github.com/al-amin-khan/motion-graphic-animated-website/issues"
+  },
+  "author": "Al Amin Khan"
 }
