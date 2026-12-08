@@ -120,4 +120,6 @@ Alternatively, add a GitHub Actions job that runs `npm run deploy` with a
 
 ## Licence
 
-The mascot artwork belongs to its owner and is used here as a design reference. Everything else is free to learn from.
+Code and original project files are licensed under the [MIT License](LICENSE).
+
+The mascot portrait artwork belongs to its owner and is used here as a design reference only. It is excluded from the MIT License (see the note in [LICENSE](LICENSE)).
