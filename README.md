@@ -61,6 +61,17 @@ Every pinned or scrubbed sequence is registered inside `gsap.matchMedia`, so mob
 - Bottle is pure SVG (crisp at any size, no image weight); the mascot photo ships three ways — 24 px blur placeholder, 900 px square sticker, 1600 px portrait.
 - Fonts are self-hosted via fontsource with `font-display: swap`.
 
+## Workflow
+
+- Conventional Commits, enforced by a `commit-msg` hook ([commitlint](https://commitlint.js.org/)).
+- [Lefthook](https://lefthook.dev/) runs Prettier, oxlint and `tsc -b` on staged files before
+  every commit, and a full production build before every push.
+- [Cocogitto](https://docs.cocogitto.io/) derives the semver bump from the commit history:
+  `npm run release` updates `package.json`, regenerates `CHANGELOG.md` and tags the release.
+- `npm install` installs the hooks automatically, so a fresh clone is ready to commit.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full conventions.
+
 ## Licence
 
 The mascot artwork belongs to its owner and is used here as a design reference. Everything else is free to learn from.
