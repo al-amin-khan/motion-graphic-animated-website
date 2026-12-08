@@ -69,6 +69,8 @@ Every pinned or scrubbed sequence is registered inside `gsap.matchMedia`, so mob
 - [Cocogitto](https://docs.cocogitto.io/) derives the semver bump from the commit history:
   `npm run release` updates `package.json`, regenerates `CHANGELOG.md` and tags the release.
 - `npm install` installs the hooks automatically, so a fresh clone is ready to commit.
+- GitHub Actions runs the same gates on every push and pull request (format, lint,
+  typecheck, build) and validates pull request commit messages with commitlint.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full conventions.
 
