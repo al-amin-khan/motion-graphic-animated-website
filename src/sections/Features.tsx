@@ -1,7 +1,7 @@
 import { Eyebrow } from '../components/ui/Eyebrow'
 import { Icon, type IconName } from '../components/ui/Icons'
 import { Reveal, SplitHeading } from '../components/ui/motion-primitives'
-import { FEATURES } from '../data/site'
+import { FEATURES, SECTION_COPY } from '../data/site'
 import { cn } from '../lib/cn'
 
 const toneStyles = {
@@ -21,16 +21,15 @@ export function Features() {
       <div className="container-hapi">
         <div className="grid gap-5 md:grid-cols-[1.1fr_0.9fr] md:items-end">
           <div>
-            <Eyebrow dotClassName="bg-peach-500">The short list</Eyebrow>
+            <Eyebrow dotClassName="bg-peach-500">{SECTION_COPY.features.eyebrow}</Eyebrow>
             <SplitHeading
-              text="Built like a tool. Feels like a treat."
+              text={SECTION_COPY.features.heading}
               level={2}
               className="mt-5 max-w-2xl text-[clamp(2.2rem,4.8vw,3.9rem)] leading-[0.98] font-extrabold"
             />
           </div>
           <p className="max-w-sm text-[0.95rem] leading-relaxed text-ink/60 md:justify-self-end md:pb-1">
-            Four things we refused to compromise on, because a bottle you don’t want to carry is a
-            bottle you won’t use.
+            {SECTION_COPY.features.intro}
           </p>
         </div>
 

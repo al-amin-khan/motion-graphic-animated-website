@@ -4,7 +4,7 @@ import { Button } from '../components/ui/Button'
 import { Eyebrow } from '../components/ui/Eyebrow'
 import { Icon } from '../components/ui/Icons'
 import { SplitHeading } from '../components/ui/motion-primitives'
-import { DAY, PRICE } from '../data/site'
+import { DAY, PRICE, SECTION_COPY } from '../data/site'
 import { cn } from '../lib/cn'
 import { gsap } from '../lib/gsap'
 import { scrollToId } from '../lib/scroll'
@@ -70,10 +70,10 @@ export function DayInLife() {
       >
         <div className="container-hapi flex flex-wrap items-end justify-between gap-4">
           <div>
-            <Eyebrow className="border-ink/10 bg-cream/60">A day with HAPI</Eyebrow>
+            <Eyebrow className="border-ink/10 bg-cream/60">{SECTION_COPY.day.eyebrow}</Eyebrow>
             <SplitHeading
               id="day-heading"
-              text="From first sip to lights out."
+              text={SECTION_COPY.day.heading}
               level={2}
               className="mt-4 max-w-xl text-[clamp(2.1rem,4.6vw,3.7rem)] leading-[0.98] font-extrabold"
             />
@@ -121,10 +121,10 @@ export function DayInLife() {
               <Icon name="drop" className="size-8 text-mint-300" />
               <div>
                 <p className="font-display text-2xl leading-tight font-extrabold">
-                  That’s the day.
+                  {SECTION_COPY.day.cardTitle}
                 </p>
                 <p className="mt-1 text-[0.82rem] leading-relaxed text-cream/60">
-                  Same bottle. Every hour of it.
+                  {SECTION_COPY.day.cardCopy}
                 </p>
                 <Button
                   variant="butter"

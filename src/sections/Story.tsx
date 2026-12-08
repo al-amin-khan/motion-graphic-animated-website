@@ -4,6 +4,7 @@ import { MiloPortrait } from '../components/brand/Milo'
 import { Cloud } from '../components/ui/Decor'
 import { Eyebrow } from '../components/ui/Eyebrow'
 import { Reveal } from '../components/ui/motion-primitives'
+import { SECTION_COPY } from '../data/site'
 
 export function Story() {
   const frameRef = useRef<HTMLDivElement>(null)
@@ -36,7 +37,7 @@ export function Story() {
             className="border-cream/20 bg-cream/10 text-cream/70"
             dotClassName="bg-peach-300"
           >
-            The human behind the bottle
+            {SECTION_COPY.story.eyebrow}
           </Eyebrow>
           <p className="font-display text-[0.6rem] font-bold tracking-[0.22em] text-cream/35 uppercase">
             Est. 2023 · Lisbon

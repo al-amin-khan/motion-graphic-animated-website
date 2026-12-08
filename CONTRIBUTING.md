@@ -68,4 +68,9 @@ npm run changelog    # print the changelog for the current history
 ## Style
 
 Prettier owns formatting (`npm run format`). `src/index.css` holds the design tokens —
-prefer them over arbitrary values. Copy lives in `src/data/site.ts`.
+prefer them over arbitrary values. All marketing copy, section headings and content
+arrays live in `src/data/site.ts`; only functional strings such as `aria-label`s and
+button state text may stay co-located in components.
+
+Tests live next to the code they cover or in `src/test/` for pure logic. Write the
+failing test first, then the implementation; `npm test` runs the suite.

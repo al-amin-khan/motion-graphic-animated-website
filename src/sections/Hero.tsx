@@ -10,7 +10,7 @@ import { Icon } from '../components/ui/Icons'
 import { Stars } from '../components/ui/Stars'
 import { WordReveal } from '../components/ui/motion-primitives'
 import { useShop } from '../context/shop-context'
-import { HERO_META, getVariant } from '../data/site'
+import { HERO_META, PRICE, getVariant } from '../data/site'
 import { cn } from '../lib/cn'
 import { scrollToId } from '../lib/scroll'
 
@@ -98,7 +98,7 @@ export function Hero() {
             className="mt-8 flex flex-wrap items-center gap-3"
           >
             <Button size="lg" onClick={() => scrollToId('buy')}>
-              Get yours — $42
+              Get yours — ${PRICE}
               <Icon
                 name="arrow"
                 className="size-4 transition-transform group-hover:translate-x-0.5"

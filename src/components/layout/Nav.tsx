@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useShop } from '../../context/shop-context'
+import { PRICE } from '../../data/site'
 import { cn } from '../../lib/cn'
 import { scrollToId, scrollToTop, setScrollLocked } from '../../lib/scroll'
 import { Logo } from '../brand/Logo'
@@ -40,6 +41,20 @@ export function Nav() {
       }
     }
     return () => setScrollLocked(false)
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      setOpen(false)
+      triggerRef.current?.focus()
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
   }, [open])
 
   const closeMenu = () => {
@@ -150,7 +165,7 @@ export function Nav() {
           </a>
 
           <Button size="sm" className="hidden sm:inline-flex" onClick={() => scrollToId('buy')}>
-            Buy — $42
+            Buy — ${PRICE}
           </Button>
 
           <button
@@ -224,7 +239,7 @@ export function Nav() {
                   window.setTimeout(() => scrollToId('buy'), 80)
                 }}
               >
-                Buy the bottle — $42
+                Buy the bottle — ${PRICE}
               </Button>
               <div className="mt-6 flex items-center gap-3">
                 <MiloSticker className="size-14" />
