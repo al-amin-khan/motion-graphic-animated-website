@@ -1,0 +1,19 @@
+# Cocogitto — version bumps, git tags and the changelog.
+# Prerequisite: https://docs.cocogitto.io/installation (the `cog` binary).
+#   npm run release   -> cog bump --auto
+from_latest_tag = true
+ignore_merge_commits = true
+ignore_fixup_commits = true
+branch_whitelist = ["main"]
+tag_prefix = "v"
+
+pre_bump_hooks = ["node scripts/bump-version.mjs {{version}}"]
+post_bump_hooks = []
+
+[changelog]
+path = "CHANGELOG.md"
+authors = []
+
+[commit_types]
+# Conventional Commit types accepted by commitlint. Kept in sync with
+# @commitlint/config-conventional so both tools agree on the history.

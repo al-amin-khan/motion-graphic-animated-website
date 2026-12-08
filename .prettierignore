@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-ssr
+coverage
+package-lock.json
+CHANGELOG.md
+src/assets
+public/og.jpg
+*.woff2
