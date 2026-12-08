@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#FBF4E6" />
     <meta name="color-scheme" content="light" />
 
@@ -24,6 +25,9 @@
       content="The 750 ml bottle that keeps water cold for 24 hours. 92% recycled steel, lifetime warranty, four very good moods."
     />
     <meta property="og:image" content="https://hapi-bottle.alaminkhan.me/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="897" />
     <meta
       property="og:image:alt"
       content="Milo, the illustrated founder of HAPI, smiling at a mint sky."
@@ -42,19 +46,34 @@
         "@type": "Product",
         "name": "HAPI 01 — The Happy Bottle",
         "description": "A 750 ml double-wall insulated bottle made from 92% recycled steel. Keeps drinks cold for 24 hours and hot for 12.",
+        "image": [
+          "https://hapi-bottle.alaminkhan.me/og.jpg",
+          "https://hapi-bottle.alaminkhan.me/apple-touch-icon.png"
+        ],
         "brand": { "@type": "Brand", "name": "HAPI" },
+        "sku": "HAPI-01-750",
         "color": "Mint Condition, Peachy Keen, Oat Milk, Midnight Snack",
         "material": "18/8 recycled stainless steel",
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 345,
+          "unitCode": "GRM"
+        },
         "offers": {
           "@type": "Offer",
+          "url": "https://hapi-bottle.alaminkhan.me/#buy",
           "price": "42.00",
           "priceCurrency": "USD",
-          "availability": "https://schema.org/InStock"
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "priceValidUntil": "2027-12-31"
         },
         "aggregateRating": {
           "@type": "AggregateRating",
           "ratingValue": "4.9",
-          "reviewCount": "2148"
+          "reviewCount": "2148",
+          "bestRating": "5",
+          "worstRating": "1"
         }
       }
     </script>
