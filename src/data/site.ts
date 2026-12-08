@@ -191,22 +191,27 @@ export const STATS = [
 
 export const FAQS = [
   {
+    id: 'leakproof',
     q: 'Is it actually leakproof?',
     a: 'Yes. The Joy Cap uses a double silicone seal and a locking collar. We test every batch upside down in a shaker rig for 24 hours. Toss it in a bag with your laptop. It will not betray you.',
   },
   {
+    id: 'cold',
     q: 'How cold does it stay, really?',
     a: '24 hours cold and 12 hours hot, measured with a full bottle at 22°C room temperature. A bottle left in a hot car will be less heroic. Physics remains undefeated.',
   },
   {
+    id: 'dishwasher',
     q: 'Can I put it in the dishwasher?',
     a: 'Bottle and cap are top-rack dishwasher safe. Hand-wash the silicone seal if you are precious about it, and leave the cap off to dry so nothing gets musty.',
   },
   {
+    id: 'warranty',
     q: 'What happens if I break it?',
     a: 'Caps, seals, and bottles are covered for life. Send us a photo and we ship a replacement. No receipt archaeology, no forms in triplicate, no interrogation about how the dent happened.',
   },
   {
+    id: 'shipping',
     q: 'When does it ship?',
     a: 'Orders leave our warehouse in 1–2 business days. Free carbon-neutral shipping over $50 in the US and EU, plastic-free packaging, and a tracking link that actually updates.',
   },
@@ -218,4 +223,66 @@ export const FOOTER_LINKS = [
   { label: 'Colours', id: 'colors' },
   { label: 'Reviews', id: 'reviews' },
   { label: 'Buy', id: 'buy' },
+]
+
+/** Section eyebrows, headings and prose. Functional UI labels stay in components. */
+export const SECTION_COPY = {
+  anatomy: {
+    eyebrow: 'Anatomy of happy',
+    heading: 'Small bottle. Big thinking.',
+    intro:
+      'Every millimetre earns its place. Take it apart and the dull engineering turns out to be the good bit.',
+    hint: 'Scroll to take it apart',
+  },
+  features: {
+    eyebrow: 'The short list',
+    heading: 'Built like a tool. Feels like a treat.',
+    intro:
+      'Four things we refused to compromise on, because a bottle you don’t want to carry is a bottle you won’t use.',
+  },
+  story: {
+    eyebrow: 'The human behind the bottle',
+  },
+  colors: {
+    eyebrow: 'Four moods · one bottle',
+    heading: 'Pick your mood.',
+    intro:
+      'Same bottle, same 24-hour cold, same lifetime warranty. Only the colour changes, and somehow that changes everything.',
+  },
+  day: {
+    eyebrow: 'A day with HAPI',
+    heading: 'From first sip to lights out.',
+    cardTitle: 'That’s the day.',
+    cardCopy: 'Same bottle. Every hour of it.',
+  },
+  reviews: {
+    eyebrow: 'Word of mouth',
+    heading: 'Loved by people who forget to drink water.',
+    footnote:
+      'Collected from verified orders between 2024 and 2026. No incentives, no edits, no five-star hostage situations.',
+  },
+  faq: {
+    eyebrow: 'Good questions',
+    heading: 'Things people ask before they buy.',
+  },
+  footer: {
+    eyebrow: 'Stay hydrated, stay nosy',
+    heading: 'One email a month. Zero thirst traps.',
+    intro:
+      'New colours, factory notes, and the occasional water fact. Unsubscribe in one click, no hard feelings, no guilt trip.',
+  },
+}
+
+export const PERKS = [
+  'Free carbon-neutral shipping over $50',
+  '30-day happy guarantee, no questions',
+  'Lifetime warranty on cap and seals',
+  'Ships plastic-free from Lisbon in 1–2 days',
+]
+
+export const SPECS = [
+  { label: 'Weight', value: '340 g' },
+  { label: 'Height', value: '26 cm' },
+  { label: 'Mouth', value: '5.5 cm' },
+  { label: 'Capacity', value: '750 ml' },
 ]

@@ -4,16 +4,9 @@ import { Bottle } from '../components/brand/Bottle'
 import { Eyebrow } from '../components/ui/Eyebrow'
 import { SplitHeading } from '../components/ui/motion-primitives'
 import { useShop } from '../context/shop-context'
-import { CALLOUTS, getVariant } from '../data/site'
+import { CALLOUTS, SECTION_COPY, SPECS, getVariant } from '../data/site'
 import { cn } from '../lib/cn'
 import { gsap } from '../lib/gsap'
-
-const SPECS = [
-  { label: 'Weight', value: '340 g' },
-  { label: 'Height', value: '26 cm' },
-  { label: 'Mouth', value: '5.5 cm' },
-  { label: 'Capacity', value: '750 ml' },
-]
 
 function Callout({ item, side }: { item: (typeof CALLOUTS)[number]; side: 'left' | 'right' }) {
   return (
@@ -121,16 +114,15 @@ export function Anatomy() {
       >
         <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
           <div>
-            <Eyebrow>Anatomy of happy</Eyebrow>
+            <Eyebrow>{SECTION_COPY.anatomy.eyebrow}</Eyebrow>
             <SplitHeading
-              text="Small bottle. Big thinking."
+              text={SECTION_COPY.anatomy.heading}
               level={2}
               className="mt-4 max-w-xl text-[clamp(2.1rem,4.4vw,3.6rem)] leading-[0.95] font-extrabold"
             />
           </div>
           <p className="max-w-sm text-[0.92rem] leading-relaxed text-ink/60 lg:justify-self-end lg:pb-2">
-            Every millimetre earns its place. Take it apart and the dull engineering turns out to be
-            the good bit.
+            {SECTION_COPY.anatomy.intro}
           </p>
         </div>
 
@@ -155,7 +147,7 @@ export function Anatomy() {
               data-anatomy-hint
               className="absolute -bottom-2 left-1/2 hidden -translate-x-1/2 items-center gap-2 rounded-full border-2 border-ink/15 bg-cream px-3.5 py-1.5 text-[0.6rem] font-bold tracking-[0.2em] whitespace-nowrap text-ink/45 uppercase lg:flex"
             >
-              Scroll to take it apart
+              {SECTION_COPY.anatomy.hint}
             </span>
           </div>
 

@@ -30,6 +30,7 @@ npm run dev      # http://localhost:5173
 npm run build    # type-check + production bundle
 npm run preview  # serve the production build
 npm run lint     # oxlint
+npm test         # vitest (jsdom + Testing Library)
 ```
 
 ## Structure
@@ -41,14 +42,18 @@ src/
 │  ├─ brand/          # Logo, Bottle (SVG), VariantPicker, Milo
 │  ├─ layout/         # Nav, Footer, HeroSky, Preloader
 │  └─ ui/             # Button, Accordion, Marquee, Icons, Decor, primitives
-├─ context/shop.tsx   # variant + cart state
+├─ context/shop.tsx   # thin provider over the pure cart modules
 ├─ data/site.ts       # every string and content array on the page
-├─ lib/               # cn, gsap, lenis-based scroll helpers
+├─ lib/               # cn, gsap, scroll helpers, cart + cart-storage
+├─ test/              # pure-logic tests + jsdom setup
 ├─ sections/          # Hero → TickerStrip → Anatomy → Features → Story →
 │                     # Colors → DayInLife → Reviews → Faq → Buy
 ├─ App.tsx            # composition, Lenis init, ScrollTrigger refresh
 └─ index.css          # design tokens, sticker utilities, keyframes, grain
 ```
+
+`docs/decisions/` records the architectural choices behind the motion, the SVG
+bottle, the CSP and the context split.
 
 ## How the motion is built
 
@@ -70,6 +75,26 @@ Every pinned or scrubbed sequence lives inside `gsap.matchMedia`, so mobile and 
 - Static hosting on Cloudflare Pages with a strict CSP, HSTS, `X-Content-Type-Options: nosniff`, and immutable caching for hashed assets. `public/404.html` handles unknown routes (no SPA soft-404s).
 
 Measured on the live site (desktop, headless Chromium, no throttling): FCP/LCP ~268 ms, CLS 0, TTFB ~30 ms, one 104 ms long task. A throttled mobile Lighthouse run is the next number to capture.
+
+## Testing
+
+Vitest runs with jsdom and Testing Library (`npm test`). Pure logic — variant lookup,
+cart storage parsing and the cart reducer — lives in `src/lib/` and is tested directly.
+Component tests cover the mobile menu's focus/Escape contract and the Buy quantity
+stepper. GSAP timelines are deliberately not unit-tested: jsdom has no layout, so
+those sequences are verified in a real browser instead.
+
+The same suite runs in the pre-commit hook and in CI, before typecheck and build.
+
+## What is simulated
+
+This is a design showcase, not a store. No payment is taken and no email is sent:
+
+- The bag is stored in `localStorage` and is not connected to a checkout.
+- The footer newsletter validates an address locally and does not submit it
+  anywhere; no email is sent.
+- Footer links to shipping and warranty open the matching FAQ answer rather than
+  navigating to separate pages.
 
 ## Workflow
 

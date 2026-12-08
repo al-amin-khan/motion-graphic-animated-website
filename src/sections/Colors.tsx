@@ -6,7 +6,7 @@ import { Eyebrow } from '../components/ui/Eyebrow'
 import { Icon } from '../components/ui/Icons'
 import { SplitHeading } from '../components/ui/motion-primitives'
 import { useShop } from '../context/shop-context'
-import { PRICE, getVariant } from '../data/site'
+import { PRICE, SECTION_COPY, getVariant } from '../data/site'
 import { scrollToId } from '../lib/scroll'
 
 export function Colors() {
@@ -55,15 +55,14 @@ export function Colors() {
           </div>
 
           <div className="order-2 lg:order-2">
-            <Eyebrow dotClassName="bg-peach-500">Four moods · one bottle</Eyebrow>
+            <Eyebrow dotClassName="bg-peach-500">{SECTION_COPY.colors.eyebrow}</Eyebrow>
             <SplitHeading
-              text="Pick your mood."
+              text={SECTION_COPY.colors.heading}
               level={2}
               className="mt-5 text-[clamp(2.4rem,5.4vw,4.4rem)] leading-[0.95] font-extrabold"
             />
             <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-ink/65">
-              Same bottle, same 24-hour cold, same lifetime warranty. Only the colour changes, and
-              somehow that changes everything.
+              {SECTION_COPY.colors.intro}
             </p>
 
             <div className="mt-7">

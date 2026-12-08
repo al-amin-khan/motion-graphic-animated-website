@@ -6,14 +6,7 @@ import { Button } from '../components/ui/Button'
 import { Icon } from '../components/ui/Icons'
 import { Stars } from '../components/ui/Stars'
 import { useShop } from '../context/shop-context'
-import { PRICE, getVariant } from '../data/site'
-
-const PERKS = [
-  'Free carbon-neutral shipping over $50',
-  '30-day happy guarantee, no questions',
-  'Lifetime warranty on cap and seals',
-  'Ships plastic-free from Lisbon in 1–2 days',
-]
+import { PERKS, PRICE, getVariant } from '../data/site'
 
 export function Buy() {
   const { variantKey, setVariantKey, addToCart } = useShop()

@@ -1,7 +1,7 @@
 import { Eyebrow } from '../components/ui/Eyebrow'
 import { Reveal, SplitHeading } from '../components/ui/motion-primitives'
 import { Stars } from '../components/ui/Stars'
-import { REVIEWS, STATS } from '../data/site'
+import { REVIEWS, SECTION_COPY, STATS } from '../data/site'
 import { cn } from '../lib/cn'
 
 const avatarStyles = {
@@ -20,10 +20,10 @@ export function Reviews() {
       <div className="container-hapi">
         <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
           <div>
-            <Eyebrow>Word of mouth</Eyebrow>
+            <Eyebrow>{SECTION_COPY.reviews.eyebrow}</Eyebrow>
             <SplitHeading
               id="reviews-heading"
-              text="Loved by people who forget to drink water."
+              text={SECTION_COPY.reviews.heading}
               level={2}
               className="mt-5 max-w-2xl text-[clamp(2.1rem,4.6vw,3.7rem)] leading-[0.98] font-extrabold"
             />
@@ -77,8 +77,7 @@ export function Reviews() {
         </div>
 
         <p className="mt-8 text-center text-[0.7rem] font-medium text-ink/40">
-          Collected from verified orders between 2024 and 2026. No incentives, no edits, no
-          five-star hostage situations.
+          {SECTION_COPY.reviews.footnote}
         </p>
       </div>
     </section>
