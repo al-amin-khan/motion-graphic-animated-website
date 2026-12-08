@@ -44,8 +44,12 @@ a failure — fix the failure.
 
 ## Branches
 
-Trunk-based: `main` is always releasable. Short-lived branches named
-`feat/<thing>`, `fix/<thing>`, `chore/<thing>`. Rebase before merging.
+`develop` is the default branch and the integration branch for all work. Cut a
+short-lived branch from it — `feat/<thing>`, `fix/<thing>`, `test/<thing>`,
+`perf/<thing>`, `chore/<thing>` — and merge back into `develop`. Rebase before
+merging. `main` is deployment-only: it receives merges from `develop` when a
+release is deployed, and releases are tagged there (`cog.toml` whitelists
+`main`). Do not commit directly to `main`.
 
 ## Releases
 

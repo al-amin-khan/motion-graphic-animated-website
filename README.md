@@ -81,6 +81,9 @@ Measured on the live site (desktop, headless Chromium, no throttling): FCP/LCP ~
 - `npm install` installs the hooks automatically, so a fresh clone is ready to commit.
 - GitHub Actions runs the same gates on every push and pull request (format, lint,
   typecheck, build) and validates pull request commit messages with commitlint.
+- `develop` is the default branch and the integration branch for all development.
+  Work happens on short-lived feature branches merged into `develop`; `main` is
+  deployment-only and receives merges from `develop` at release time.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full conventions.
 
