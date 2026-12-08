@@ -4,6 +4,8 @@ A one-page, scroll-driven marketing site for **HAPI**, a fictional 750 ml insula
 
 > All copy, pricing, reviews, and the brand are invented for this project. The portrait is used as an illustrated mascot.
 
+**Live:** https://hapi-bottle.pages.dev
+
 ## Stack
 
 | Layer               | Choice                                                                 |
@@ -73,6 +75,38 @@ Every pinned or scrubbed sequence is registered inside `gsap.matchMedia`, so mob
   typecheck, build) and validates pull request commit messages with commitlint.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full conventions.
+
+## Deployment
+
+Live at **https://hapi-bottle.pages.dev** on Cloudflare Pages (free tier, static hosting).
+
+```bash
+npm run deploy          # build + upload to production
+npm run deploy:preview  # build + upload to a `preview` branch
+```
+
+`wrangler.toml` pins the project name and `pages_build_output_dir = "dist"`. The first
+deploy needs `npx wrangler login`; after that the OAuth token is cached locally.
+
+| File                 | What it sets                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `public/_headers`    | CSP, HSTS, `nosniff`, `X-Frame-Options`, `Permissions-Policy`; `/assets/*` gets `immutable` one-year caching |
+| `public/_redirects`  | none — the site has no client-side routes                                                                    |
+| `.nvmrc`             | Node 22 for the build image                                                                                  |
+| `public/robots.txt`  | allows all crawlers, points at the sitemap                                                                   |
+| `public/sitemap.xml` | the single page                                                                                              |
+
+### Continuous deployment
+
+Cloudflare Pages can build on every push instead of uploading from a laptop:
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+2. Pick `al-amin-khan/motion-graphic-animated-website`, branch `main`.
+3. Framework preset **Vite**, build command `npm run build`, output directory `dist`.
+
+The repository already contains everything the builder needs — no environment variables.
+Alternatively, add a GitHub Actions job that runs `npm run deploy` with a
+`CLOUDFLARE_API_TOKEN` secret (Account → Cloudflare Pages → Edit).
 
 ## Licence
 
