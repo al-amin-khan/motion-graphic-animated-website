@@ -6,6 +6,8 @@ A one-page, scroll-driven marketing site for **HAPI**, a fictional 750 ml insula
 
 **Live:** https://hapi-bottle.alaminkhan.me
 
+[![HAPI hero — Drink happy](docs/screenshot-hero.jpg)](https://hapi-bottle.alaminkhan.me)
+
 ## Stack
 
 | Layer               | Choice                                                                 |
@@ -48,13 +50,14 @@ src/
 
 ## How the motion is built
 
-- **Preloader** — liquid-fill intro that runs once per session and skips entirely under `prefers-reduced-motion`.
-- **Hero** — pointer-tilt on the bottle (spring-damped), scroll parallax, word-mask headline, and staggered sticker pops.
-- **Anatomy** — the centrepiece. A pinned GSAP timeline scrubs an exploded view: cap lifts, label slides, body parts, base drops, and four callouts reveal in sequence. Desktop-only (`min-width: 1024px`) via `gsap.matchMedia`.
-- **Day in life** — horizontal track translated by a pinned ScrollTrigger, with a progress bar driven from the trigger's own progress.
-- **Colours / Buy** — Motion spring transitions on variant change, shared state through `ShopProvider`.
+- **The bottle is SVG, not a photo.** `src/components/brand/Bottle.tsx` is a hand-built 300×760 illustration with named `data-part` hooks (`cap`, `label`, `body`, `base`, `shadow`, `core`). Every section renders the same component; GSAP only touches the one inside the pinned Anatomy stage.
+- **Preloader** — a liquid-fill intro that runs once per session (`sessionStorage`) and skips entirely under `prefers-reduced-motion`.
+- **Hero** — pointer tilt is a Motion spring (not CSS hover), scroll parallax moves the bottle/Milo at different rates, and the headline uses a word-mask reveal.
+- **Anatomy** — the centrepiece. A GSAP timeline, scrubbed by ScrollTrigger, pins a full-viewport composition and explodes the bottle: cap lifts, label slides, body separates, base drops, stainless core fades in, four callouts resolve in sequence. Registered only for `(min-width: 1024px) and (prefers-reduced-motion: no-preference)`.
+- **Day in life** — the horizontal track is translated by a pinned ScrollTrigger, with a progress bar driven from the trigger's own progress. Below 1024px it becomes a native snap carousel.
+- **Colours / Buy** — one `ShopProvider` owns the selected variant and cart count. Variant changes spring the bottle across every section; the cart count persists in `localStorage`.
 
-Every pinned or scrubbed sequence is registered inside `gsap.matchMedia`, so mobile and reduced-motion users get the plain, still-laid-out version of the same content.
+Every pinned or scrubbed sequence lives inside `gsap.matchMedia`, so mobile and reduced-motion users get the same content in a still, readable layout. Lenis is wired to the GSAP ticker (`lagSmoothing(0)`) and never starts when motion is reduced.
 
 ## Accessibility & performance notes
 
@@ -62,6 +65,9 @@ Every pinned or scrubbed sequence is registered inside `gsap.matchMedia`, so mob
 - Full `prefers-reduced-motion` path: pinned timelines never initialise, scroll-behaviour falls back to native, and Lenis is not started.
 - Bottle is pure SVG (crisp at any size, no image weight); the mascot photo ships three ways — 24 px blur placeholder, 900 px square sticker, 1600 px portrait.
 - Fonts are self-hosted via fontsource with `font-display: swap`.
+- Static hosting on Cloudflare Pages with a strict CSP, HSTS, `X-Content-Type-Options: nosniff`, and immutable caching for hashed assets. `public/404.html` handles unknown routes (no SPA soft-404s).
+
+Measured on the live site (desktop, headless Chromium, no throttling): FCP/LCP ~268 ms, CLS 0, TTFB ~30 ms, one 104 ms long task. A throttled mobile Lighthouse run is the next number to capture.
 
 ## Workflow
 
