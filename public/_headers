@@ -12,7 +12,6 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
-  # Everything is bundled and self-hosted: no external scripts, fonts or images.
-  # If you add Cloudflare Web Analytics, allow https://static.cloudflareinsights.com
-  # in script-src and https://cloudflareinsights.com in connect-src.
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; manifest-src 'self'
+  # Everything app-owned is self-hosted. Cloudflare Web Analytics beacon is
+  # injected by Pages (token 6740736...) so its origins are explicitly allowed.
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'
