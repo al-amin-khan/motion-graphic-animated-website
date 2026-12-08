@@ -4,7 +4,7 @@ A one-page, scroll-driven marketing site for **HAPI**, a fictional 750 ml insula
 
 > All copy, pricing, reviews, and the brand are invented for this project. The portrait is used as an illustrated mascot.
 
-**Live:** https://hapi-bottle.pages.dev
+**Live:** https://hapi-bottle.alaminkhan.me
 
 ## Stack
 
@@ -78,7 +78,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full conventions.
 
 ## Deployment
 
-Live at **https://hapi-bottle.pages.dev** on Cloudflare Pages (free tier, static hosting).
+Live at **https://hapi-bottle.alaminkhan.me** on Cloudflare Pages (free tier, static hosting).
+The project also answers on `hapi-bottle.pages.dev`; the custom domain is canonical, so
+`canonical`, `og:url`, `og:image`, `robots.txt` and `sitemap.xml` all point at it.
 
 ```bash
 npm run deploy          # build + upload to production
