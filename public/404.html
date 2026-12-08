@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#FBF4E6" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Page not found — HAPI</title>
+    <meta name="description" content="This page took a water break. Head back to HAPI." />
+    <style>
+      :root {
+        --cream: #fbf4e6;
+        --ink: #241f2b;
+        --mint: #8fdccf;
+        --peach: #f4a28b;
+        --teal: #106b62;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(900px 500px at 15% 10%, rgba(143, 220, 207, 0.55), transparent 60%),
+          radial-gradient(700px 420px at 85% 85%, rgba(244, 162, 139, 0.45), transparent 60%),
+          var(--cream);
+        color: var(--ink);
+        font-family: 'Avenir Next', 'Trebuchet MS', 'Segoe UI', sans-serif;
+        overflow-x: hidden;
+      }
+      .card {
+        position: relative;
+        width: min(680px, 100%);
+        padding: clamp(28px, 5vw, 56px);
+        background: rgba(255, 255, 255, 0.72);
+        border: 2px solid var(--ink);
+        border-radius: 32px;
+        box-shadow: 8px 8px 0 var(--ink);
+        text-align: center;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 18px;
+        padding: 8px 14px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: #fff;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .eyebrow::before {
+        content: '';
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--peach);
+        border: 2px solid var(--ink);
+      }
+      .code {
+        margin: 0;
+        font-size: clamp(5.5rem, 18vw, 10rem);
+        line-height: 0.85;
+        letter-spacing: -0.06em;
+        font-weight: 900;
+        color: var(--teal);
+        text-shadow: 4px 4px 0 rgba(36, 31, 43, 0.08);
+      }
+      h1 {
+        margin: 18px 0 0;
+        font-size: clamp(1.8rem, 5vw, 3.2rem);
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+      }
+      p {
+        margin: 18px auto 0;
+        max-width: 32rem;
+        font-size: 1.05rem;
+        line-height: 1.65;
+        color: rgba(36, 31, 43, 0.78);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 28px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px 22px;
+        border-radius: 999px;
+        border: 2px solid var(--ink);
+        font: inherit;
+        font-size: 0.95rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition:
+          transform 140ms ease,
+          box-shadow 140ms ease;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+      .btn:focus-visible {
+        outline: 3px solid var(--mint);
+        outline-offset: 3px;
+      }
+      .btn-primary {
+        background: var(--ink);
+        color: var(--cream);
+        box-shadow: 4px 4px 0 rgba(16, 107, 98, 0.35);
+      }
+      .btn-secondary {
+        background: #fff;
+        color: var(--ink);
+      }
+      .note {
+        margin-top: 22px;
+        font-size: 0.82rem;
+        color: rgba(36, 31, 43, 0.56);
+      }
+      .drop {
+        position: absolute;
+        border: 2px solid var(--ink);
+        border-radius: 64% 36% 58% 42% / 46% 44% 56% 54%;
+        background: var(--mint);
+        opacity: 0.7;
+      }
+      .drop-a {
+        width: 28px;
+        height: 28px;
+        top: 22px;
+        right: 28px;
+        transform: rotate(12deg);
+      }
+      .drop-b {
+        width: 18px;
+        height: 18px;
+        bottom: 28px;
+        left: 28px;
+        background: var(--peach);
+      }
+      @media (max-width: 480px) {
+        .card {
+          box-shadow: 6px 6px 0 var(--ink);
+        }
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" aria-labelledby="title">
+      <span class="drop drop-a" aria-hidden="true"></span>
+      <span class="drop drop-b" aria-hidden="true"></span>
+      <p class="eyebrow">HAPI / 404</p>
+      <p class="code" aria-hidden="true">404</p>
+      <h1 id="title">This page took a water break.</h1>
+      <p>The link is empty, the bottle is full. Head back to the good stuff.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/">Back to HAPI</a>
+        <a class="btn btn-secondary" href="/#buy">Get the bottle</a>
+      </div>
+      <p class="note">Error 404 &middot; page not found</p>
+    </main>
+  </body>
+</html>
