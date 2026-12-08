@@ -8,6 +8,8 @@ A one-page, scroll-driven marketing site for **HAPI**, a fictional 750 ml insula
 
 [![HAPI hero — Drink happy](docs/screenshot-hero.jpg)](https://hapi-bottle.alaminkhan.me)
 
+[![HAPI demo walkthrough](docs/demo.gif)](docs/demo.mp4)
+
 ## Stack
 
 | Layer               | Choice                                                                 |
