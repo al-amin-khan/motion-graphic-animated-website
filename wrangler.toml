@@ -1,0 +1,5 @@
+# Cloudflare Pages project configuration.
+# `npm run deploy` builds the site and uploads ./dist to this project.
+# Docs: https://developers.cloudflare.com/pages/functions/wrangler-configuration/
+name = "hapi-bottle"
+pages_build_output_dir = "dist"
