@@ -7,9 +7,11 @@ A permissive CSP would add attack surface for no benefit.
 
 ## Decision
 
-`public/_headers` sets `script-src 'self'`, `connect-src 'self'` and `font-src 'self'`.
-`style-src` additionally allows `'unsafe-inline'` because React and GSAP write inline
-styles at runtime. HSTS and `nosniff` ship with it.
+`public/_headers` sets `font-src 'self'` and keeps scripts and connections on
+`'self'`, with two explicit exceptions: Cloudflare Pages injects the Web Analytics
+beacon (`static.cloudflareinsights.com` for the script, `cloudflareinsights.com`
+for the connection), and `style-src` allows `'unsafe-inline'` because React and
+GSAP write inline styles at runtime. HSTS and `nosniff` ship with it.
 
 ## Consequences
 

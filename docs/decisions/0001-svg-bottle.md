@@ -10,8 +10,9 @@ when scaled, and could not be taken apart on scroll.
 
 Build the bottle as one hand-drawn SVG (`src/components/brand/Bottle.tsx`) with
 gradient stops driven by the selected variant. Named `data-part` hooks (`cap`,
-`label`, `body`, `base`, `shadow`, `glow`, `core`) let GSAP animate sub-assemblies
-in the pinned anatomy sequence.
+`label`, `body`, `base`, `shadow`, `core`) let GSAP animate sub-assemblies in the
+pinned anatomy sequence. The glow behind the exploded view is a separate element
+in the Anatomy section, not part of the bottle SVG.
 
 ## Consequences
 

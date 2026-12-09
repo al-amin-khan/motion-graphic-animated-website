@@ -74,8 +74,8 @@ Every pinned or scrubbed sequence lives inside `gsap.matchMedia`, so mobile and 
 - Fonts are self-hosted via fontsource with `font-display: swap`.
 - Static hosting on Cloudflare Pages with a strict CSP, HSTS, `X-Content-Type-Options: nosniff`, and immutable caching for hashed assets. `public/404.html` handles unknown routes (no SPA soft-404s).
 
-Throttled mobile Lighthouse against the production preview: performance **94**, FCP **0.9 s**,
-LCP **0.9 s**, CLS **0**, TBT **250 ms**. Raw artifact:
+Throttled mobile Lighthouse against the production preview: performance **95**, FCP **1.4 s**,
+LCP **1.4 s**, CLS **0**, TBT **190 ms**. Raw artifact:
 [`docs/lighthouse-mobile.json`](docs/lighthouse-mobile.json). Reproduce it with:
 
 ```bash
@@ -85,8 +85,8 @@ npx lighthouse http://localhost:4173 --form-factor=mobile \
   --output-path=docs/lighthouse-mobile.json --chrome-flags="--headless=new --no-sandbox"
 ```
 
-The JavaScript budget is checked on every build and in CI with
-`npm run budget` (currently **210 kB gzip**, measured **198.5 kB**). Vendored
+The JavaScript budget is checked in CI and on demand with `npm run budget`
+(currently **210 kB gzip**, measured **198.9 kB**; `build` itself does not run it). Vendored
 `gsap`, `motion` and React are split into their own chunks, and the furthest
 below-fold sections are lazy-loaded with a reserved height and a ScrollTrigger
 refresh after mount.
@@ -114,13 +114,15 @@ This is a design showcase, not a store. No payment is taken and no email is sent
 ## Workflow
 
 - Conventional Commits, enforced by a `commit-msg` hook ([commitlint](https://commitlint.js.org/)).
-- [Lefthook](https://lefthook.dev/) runs Prettier, oxlint and `tsc -b` on staged files before
-  every commit, and a full production build before every push.
+- [Lefthook](https://lefthook.dev/) runs Prettier, oxlint, the test suite and `tsc -b`
+  before every commit, and a full production build before every push.
 - [Cocogitto](https://docs.cocogitto.io/) derives the semver bump from the commit history:
   `npm run release` updates `package.json`, regenerates `CHANGELOG.md` and tags the release.
 - `npm install` installs the hooks automatically, so a fresh clone is ready to commit.
 - GitHub Actions runs the same gates on every push and pull request (format, lint,
-  typecheck, build) and validates pull request commit messages with commitlint.
+  test, typecheck, build, bundle budget) and validates pull request commit messages
+  with commitlint. Its job is still named "Format, lint, typecheck, build" to match
+  the branch-protection required check.
 - `develop` is the default branch and the integration branch for all development.
   Work happens on short-lived feature branches merged into `develop`; `main` is
   deployment-only and receives merges from `develop` at release time.

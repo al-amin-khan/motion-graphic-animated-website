@@ -38,6 +38,23 @@ describe('Buy', () => {
     expect(increase).toBeDisabled()
   })
 
+  it('does not claim an add that the nine-item cap discards', async () => {
+    window.localStorage.setItem(
+      'hapi-cart',
+      JSON.stringify({
+        version: 1,
+        variantKey: 'peach',
+        lines: [{ key: 'peach', qty: 9 }],
+      }),
+    )
+    const user = userEvent.setup()
+    renderBuy()
+
+    await user.click(screen.getByRole('button', { name: /add to bag/i }))
+
+    expect(screen.getByRole('status')).toHaveTextContent(/max of 9/i)
+  })
+
   it('adds the selected quantity to the bag', async () => {
     const user = userEvent.setup()
     renderBuy()

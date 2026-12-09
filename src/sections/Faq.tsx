@@ -3,15 +3,24 @@ import { Accordion } from '../components/ui/Accordion'
 import { Eyebrow } from '../components/ui/Eyebrow'
 import { Reveal, SplitHeading } from '../components/ui/motion-primitives'
 import { FAQS, SECTION_COPY } from '../data/site'
+import { consumePendingFaq, scrollToId } from '../lib/scroll'
 
 export function Faq() {
   const [openIndex, setOpenIndex] = useState(0)
 
   useEffect(() => {
-    const onRequested = (event: Event) => {
-      const { id } = (event as CustomEvent<{ id: string }>).detail
+    const apply = (id: string) => {
       const index = FAQS.findIndex((faq) => faq.id === id)
-      if (index >= 0) setOpenIndex(index)
+      if (index < 0) return
+      setOpenIndex(index)
+      requestAnimationFrame(() => scrollToId(`faq-${id}`))
+    }
+
+    const pending = consumePendingFaq()
+    if (pending) apply(pending)
+
+    const onRequested = (event: Event) => {
+      apply((event as CustomEvent<{ id: string }>).detail.id)
     }
     window.addEventListener('hapi:faq', onRequested)
     return () => window.removeEventListener('hapi:faq', onRequested)

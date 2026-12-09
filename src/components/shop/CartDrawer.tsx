@@ -98,7 +98,10 @@ export function CartDrawer() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => removeLine(line.key)}
+                        onClick={() => {
+                          removeLine(line.key)
+                          closeRef.current?.focus()
+                        }}
                         aria-label={`Remove ${variant.name}`}
                         className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-white/70"
                       >

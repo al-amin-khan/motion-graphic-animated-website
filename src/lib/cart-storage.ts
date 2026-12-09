@@ -12,9 +12,9 @@ function isVariantKey(value: unknown): value is VariantKey {
 }
 
 /** Reads the cart defensively, migrating the original count-based shape on sight. */
-export function readCart(storage: Pick<Storage, 'getItem'>): CartState {
+export function readCart(storage?: Pick<Storage, 'getItem'>): CartState {
   try {
-    const raw = storage.getItem(STORAGE_KEY)
+    const raw = (storage ?? window.localStorage).getItem(STORAGE_KEY)
     if (!raw) return defaultCart()
 
     const parsed = JSON.parse(raw) as Record<string, unknown>
@@ -48,9 +48,9 @@ export function readCart(storage: Pick<Storage, 'getItem'>): CartState {
   }
 }
 
-export function writeCart(storage: Pick<Storage, 'setItem'>, cart: CartState): void {
+export function writeCart(cart: CartState, storage?: Pick<Storage, 'setItem'>): void {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(cart))
+    ;(storage ?? window.localStorage).setItem(STORAGE_KEY, JSON.stringify(cart))
   } catch {
     // Private mode or storage quota: the cart still works for this session.
   }

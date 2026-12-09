@@ -58,6 +58,29 @@ describe('CartDrawer', () => {
     expect(bag).toHaveFocus()
   })
 
+  it('keeps focus inside the dialog after a line is removed', async () => {
+    const user = userEvent.setup()
+    renderShop()
+
+    await openBag(user)
+    await user.click(screen.getByRole('button', { name: 'Remove Peachy Keen' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Your bag' })
+    expect(dialog).toContainElement(document.activeElement as HTMLElement | null)
+  })
+
+  it('pulls focus back into the dialog if focus leaves it', async () => {
+    const user = userEvent.setup()
+    renderShop()
+    const bag = screen.getByRole('link', { name: /shopping bag/i })
+
+    await openBag(user)
+    bag.focus()
+
+    const dialog = screen.getByRole('dialog', { name: 'Your bag' })
+    expect(dialog).toContainElement(document.activeElement as HTMLElement | null)
+  })
+
   it('removes a line and updates the subtotal', async () => {
     const user = userEvent.setup()
     renderShop()
