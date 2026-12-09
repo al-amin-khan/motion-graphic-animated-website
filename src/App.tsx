@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { lazy, useEffect } from 'react'
 import Lenis from 'lenis'
 import { CartDrawer } from './components/shop/CartDrawer'
+import { LazySection } from './components/ui/LazySection'
 import { Footer } from './components/layout/Footer'
 import { Nav } from './components/layout/Nav'
 import { Preloader } from './components/layout/Preloader'
@@ -10,13 +11,18 @@ import { registerLenis } from './lib/scroll'
 import { Anatomy } from './sections/Anatomy'
 import { Buy } from './sections/Buy'
 import { Colors } from './sections/Colors'
-import { DayInLife } from './sections/DayInLife'
-import { Faq } from './sections/Faq'
 import { Features } from './sections/Features'
 import { Hero } from './sections/Hero'
-import { Reviews } from './sections/Reviews'
 import { Story } from './sections/Story'
 import { TickerStrip } from './sections/TickerStrip'
+
+const DayInLife = lazy(() =>
+  import('./sections/DayInLife').then((module) => ({ default: module.DayInLife })),
+)
+const Reviews = lazy(() =>
+  import('./sections/Reviews').then((module) => ({ default: module.Reviews })),
+)
+const Faq = lazy(() => import('./sections/Faq').then((module) => ({ default: module.Faq })))
 
 function useSmoothScroll() {
   useEffect(() => {
@@ -81,9 +87,15 @@ export default function App() {
         <Features />
         <Story />
         <Colors />
-        <DayInLife />
-        <Reviews />
-        <Faq />
+        <LazySection minHeight="100svh">
+          <DayInLife />
+        </LazySection>
+        <LazySection minHeight="38rem">
+          <Reviews />
+        </LazySection>
+        <LazySection minHeight="32rem">
+          <Faq />
+        </LazySection>
         <Buy />
       </main>
 
