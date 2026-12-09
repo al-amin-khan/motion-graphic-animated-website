@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useShop } from '../../context/shop-context'
-import { PRICE, getVariant } from '../../data/site'
+import { CHECKOUT_COPY, PRICE, getVariant } from '../../data/site'
 import { subtotal } from '../../lib/cart'
+import { startCheckout } from '../../lib/start-checkout'
 import { setScrollLocked } from '../../lib/scroll'
 import { useFocusTrap } from '../../lib/use-focus-trap'
 import { Button } from '../ui/Button'
@@ -12,7 +13,20 @@ export function CartDrawer() {
   const { cart, cartCount, isCartOpen, closeCart, setQty, removeLine } = useShop()
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const total = subtotal(cart, PRICE)
+
+  const handleCheckout = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await startCheckout(cart.lines)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : CHECKOUT_COPY.error)
+      setBusy(false)
+    }
+  }
 
   useFocusTrap(dialogRef, isCartOpen, closeCart, closeRef)
 
@@ -119,12 +133,24 @@ export function CartDrawer() {
               </span>
               <span className="text-2xl font-extrabold">${total}</span>
             </div>
-            <Button size="lg" className="mt-5 w-full" disabled>
-              Demo checkout — no payment taken
+            <Button
+              size="lg"
+              className="mt-5 w-full"
+              disabled={cart.lines.length === 0 || busy}
+              onClick={handleCheckout}
+            >
+              {busy ? CHECKOUT_COPY.opening : CHECKOUT_COPY.buttonLabel(total)}
+              <Icon name="arrow" className="size-4" />
             </Button>
-            <p className="mt-3 text-center text-[0.7rem] text-ink/45">
-              This is a design showcase. Nothing is charged and no order is placed.
-            </p>
+            {error && (
+              <p
+                role="alert"
+                className="mt-3 text-center text-[0.72rem] font-semibold text-peach-600"
+              >
+                {error}
+              </p>
+            )}
+            <p className="mt-3 text-center text-[0.7rem] text-ink/45">{CHECKOUT_COPY.secure}</p>
           </div>
         </motion.div>
       )}

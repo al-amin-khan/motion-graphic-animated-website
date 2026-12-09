@@ -60,6 +60,53 @@ export function getVariant(key: VariantKey): Variant {
 
 export const PRICE = 42
 
+/** Stripe Checkout shipping destinations: the US and Europe only. */
+export const CHECKOUT_COPY = {
+  unavailable: 'Checkout is not configured yet — please try again later.',
+  error: 'Checkout could not start. Your bag is still here.',
+  success: 'Order confirmed — thanks for drinking happy.',
+  cancelled: 'Checkout was cancelled. Nothing was charged.',
+  opening: 'Opening checkout…',
+  emptyCart: 'Add a bottle to your bag first.',
+  secure: 'Payment is handled securely by Stripe. Card details never touch this site.',
+  buttonLabel: (total: number) => `Checkout · $${total}`,
+}
+
+export const SHIPPING_COUNTRIES = [
+  'US',
+  'AT',
+  'BE',
+  'BG',
+  'HR',
+  'CY',
+  'CZ',
+  'DK',
+  'EE',
+  'FI',
+  'FR',
+  'DE',
+  'GR',
+  'HU',
+  'IE',
+  'IT',
+  'LV',
+  'LT',
+  'LU',
+  'MT',
+  'NL',
+  'PL',
+  'PT',
+  'RO',
+  'SK',
+  'SI',
+  'ES',
+  'SE',
+  'GB',
+  'NO',
+  'CH',
+  'IS',
+] as const
+
 export const HERO_META = {
   rating: '4.9',
   reviews: '2,148',

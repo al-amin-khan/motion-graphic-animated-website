@@ -39,6 +39,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     [cart.variantKey],
   )
 
+  const clearCart = useCallback(() => dispatch({ type: 'reset' }), [])
+
   const setQty = useCallback((key: VariantKey, qty: number) => {
     dispatch({ type: 'setQty', key, qty })
   }, [])
@@ -64,6 +66,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       cart,
       cartCount,
       addToCart,
+      clearCart,
       setQty,
       removeLine,
       isCartOpen,
@@ -76,6 +79,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       cart,
       cartCount,
       addToCart,
+      clearCart,
       setQty,
       removeLine,
       isCartOpen,

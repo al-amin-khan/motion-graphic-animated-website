@@ -8,6 +8,7 @@ export type ShopContextValue = {
   cart: CartState
   cartCount: number
   addToCart: (qty: number) => void
+  clearCart: () => void
   setQty: (key: VariantKey, qty: number) => void
   removeLine: (key: VariantKey) => void
   isCartOpen: boolean

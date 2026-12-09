@@ -1,6 +1,6 @@
 # Stripe Checkout, Order Email and Admin Dashboard Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Turn HAPI into a working test-mode store: Stripe Checkout with shipping collection, a KV-backed order record, a transactional buyer email, and a password-protected orders dashboard.
 
@@ -53,27 +53,27 @@
 - `verifyStripeSignature(payload: string, header: string, secret: string, now?: number): Promise<boolean>`
 - `escapeHtml(value: string): string`, `buildOrderEmail(order: OrderRecord): { subject: string; html: string; text: string }`
 
-- [ ] **Step 1: Write failing helper tests**
+- [x] **Step 1: Write failing helper tests**
 
 Cover: valid cart parsed; `rejects invalid cart lines` (unknown key, qty 0/10, >4 lines, non-array); checkout params contain `mode=payment`, `unit_amount=4200`, shipping countries US+EU and no CA/AU; `verifyPassword` true/false against a hash generated in-test with the same PBKDF2 parameters; `constantTimeEqual`; `sha256Hex`; `sessionCookie` includes HttpOnly/Strict/Secure when asked; `verifyStripeSignature` accepts a locally generated HMAC and `rejects a bad signature` plus an old timestamp; `escapeHtml` and `escapes buyer data` through `buildOrderEmail`; order key/parse round-trip and summary figures.
 
-- [ ] **Step 2: Run them and confirm RED**
+- [x] **Step 2: Run them and confirm RED**
 
 Run: `npm test src/test/orders.test.ts src/test/checkout.test.ts src/test/auth.test.ts src/test/email.test.ts src/test/stripe-webhook.test.ts`
 
-- [ ] **Step 3: Add Web Crypto to the test setup**
+- [x] **Step 3: Add Web Crypto to the test setup**
 
 `src/test/setup.ts`: import `webcrypto` from `node:crypto` and define `globalThis.crypto` when `subtle` is absent, so PBKDF2/HMAC tests run in jsdom.
 
-- [ ] **Step 4: Implement the helpers**
+- [x] **Step 4: Implement the helpers**
 
 Implement the exact interfaces above. `SHIPPING_COUNTRIES`: US + EU 27 + GB, NO, CH, IS. Price from `PRICE * 100`. Stripe params use `price_data` and `shipping_address_collection[allowed_countries][]`. Webhook verification parses `t=`/`v1=`, rejects timestamps older than five minutes, compares with `constantTimeEqual`.
 
-- [ ] **Step 5: Add configuration**
+- [x] **Step 5: Add configuration**
 
 `.dev.vars.example` with placeholder values for all five secrets; add `.dev.vars` to `.gitignore`. Commented `[[kv_namespaces]]` example in `wrangler.toml`. `public/_redirects`: `/admin /index.html 200`. `public/_headers`: `Cache-Control: no-store` for `/admin/*` and `/api/*`. `tsconfig.functions.json` includes `functions` with DOM lib; add it to root references.
 
-- [ ] **Step 6: Verify GREEN**
+- [x] **Step 6: Verify GREEN**
 
 Run the helper test command, then full gates.
 
@@ -88,21 +88,21 @@ Run the helper test command, then full gates.
 - `Env` in `functions/env.ts`: the five secret strings plus `HAPI_ORDERS: OrderStore`.
 - `onRequestPost(context: { request: Request; env: Env }): Promise<Response>` in each handler.
 
-- [ ] **Step 1: Write failing handler tests**
+- [x] **Step 1: Write failing handler tests**
 
 `checkout` accepts a valid cart and returns `{ url }`; returns 503 when `STRIPE_SECRET_KEY` is absent; rejects a bad cart with 422. Webhook returns 400 on bad signature, writes a paid order from a signed event, is `idempotent` when the record already has `emailStatus: sent`, and records `not_configured` when `RESEND_API_KEY` is absent. Mock Stripe/Resend `fetch` and KV with in-memory fakes.
 
-- [ ] **Step 2: Run to see them fail**
+- [x] **Step 2: Run to see them fail**
 
-- [ ] **Step 3: Implement the checkout handler**
+- [x] **Step 3: Implement the checkout handler**
 
 Read JSON (cap 4 kB), `parseCart`, `buildCheckoutParams` with the request origin, POST to Stripe with Bearer key, write `order:<session.id>` draft to KV, return `{ url: session.url }`. Generic 502 on Stripe failure.
 
-- [ ] **Step 4: Implement the webhook handler**
+- [x] **Step 4: Implement the webhook handler**
 
 Verify signature, ignore irrelevant event types, on `checkout.session.completed` with `payment_status: paid` update the KV record with email/address/amount, send via Resend with `Idempotency-Key`, store `emailStatus`/`emailId`, return 200; return 500 on send failure so Stripe retries.
 
-- [ ] **Step 5: Verify GREEN and run full gates**
+- [x] **Step 5: Verify GREEN and run full gates**
 
 ---
 
@@ -110,17 +110,17 @@ Verify signature, ignore irrelevant event types, on `checkout.session.completed`
 
 **Files:** Create `functions/api/admin/login.ts`, `functions/api/admin/logout.ts`, `functions/api/orders.ts`; add tests.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Login: valid hash sets a Strict/HttpOnly cookie and creates a KV session; wrong password gives generic 401; 6th attempt gives 429; request with a foreign `Origin` gives 403; missing `ADMIN_PASSWORD_HASH` gives 503. Orders: `requires a valid session` — no/expired/mismatched-fingerprint cookie gives 401 before KV `list` is called; valid session returns orders newest first; missing KV gives 503.
 
-- [ ] **Step 2: Run to see them fail**
+- [x] **Step 2: Run to see them fail**
 
-- [ ] **Step 3: Implement the handlers**
+- [x] **Step 3: Implement the handlers**
 
 `login`: JSON body cap, origin check, hashed-IP KV counter (5/15 min), `verifyPassword`, random 32-byte token via `crypto.getRandomValues`, store `session:<sha256>` with `{ fingerprint, expiresAt }` and TTL, set cookie. `logout`: delete session, clear cookie. `orders`: parse cookie, hash, KV lookup, fingerprint/expiry check, list and parse `order:*` records sorted by `createdAt` descending.
 
-- [ ] **Step 4: Verify GREEN and run full gates**
+- [x] **Step 4: Verify GREEN and run full gates**
 
 ---
 
@@ -128,17 +128,17 @@ Login: valid hash sets a Strict/HttpOnly cookie and creates a KV session; wrong 
 
 **Files:** Create `src/lib/start-checkout.ts`, `src/components/layout/CheckoutNotice.tsx`; modify `src/context/shop-context.ts`, `src/context/shop.tsx`, `src/sections/Buy.tsx`, `src/components/shop/CartDrawer.tsx`, `src/App.tsx`, `src/data/site.ts` (checkout copy).
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 `startCheckout` posts lines to `/api/checkout` and returns the URL; surfaces a friendly error on 503. Buy/drawer buttons show the real checkout label and report errors via toast without clearing the cart. `clearCart` resets the cart and the persisted record. `CheckoutNotice` renders success/cancel copy from the query string.
 
-- [ ] **Step 2: Run to see them fail**
+- [x] **Step 2: Run to see them fail**
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Add `clearCart` to the shop context and provider. `startCheckout(lines)` uses `fetch` and `window.location.assign`. Replace the disabled demo button in `CartDrawer` with a real checkout button; add a second button in `Buy`. Mount `CheckoutNotice` in `App`; on `?checkout=success` call `clearCart()`.
 
-- [ ] **Step 4: Verify GREEN and run full gates**
+- [x] **Step 4: Verify GREEN and run full gates**
 
 ---
 
@@ -146,17 +146,17 @@ Add `clearCart` to the shop context and provider. `startCheckout(lines)` uses `f
 
 **Files:** Create `src/admin/{AdminApp,AdminLogin,AdminDashboard}.tsx` and tests; modify `src/main.tsx`.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 Login screen renders and submits; 401 keeps the login screen; successful login renders the four figures and order table; search filters by email/id; unconfigured state is explicit; detail panel shows the address and email status.
 
-- [ ] **Step 2: Run to see them fail**
+- [x] **Step 2: Run to see them fail**
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `main.tsx` selects `AdminApp` when `location.pathname.startsWith('/admin')`. `AdminApp` fetches `/api/orders`, shows login on 401, logout button on success. `AdminDashboard` uses the existing Tailwind tokens for a quiet editorial layout: cream background, ink borders, four figure cards, table with status pills, search field, and a detail panel. No charts library.
 
-- [ ] **Step 4: Verify GREEN and run full gates**
+- [x] **Step 4: Verify GREEN and run full gates**
 
 ---
 
@@ -164,11 +164,11 @@ Login screen renders and submits; 401 keeps the login screen; successful login r
 
 **Files:** Modify `README.md`, `CONTRIBUTING.md`; create `docs/decisions/0007-pages-functions-commerce.md`; `.ai-memory/` updated outside git.
 
-- [ ] **Step 1: Document setup**
+- [x] **Step 1: Document setup**
 
 README: environment variables, KV namespace creation and binding, Stripe webhook endpoint/secret, Resend verified sender, password hash script, local `wrangler pages dev`, test-mode card 4242, and the fact that no keys are in the repo. Add an ADR for the Pages Functions + direct REST choice.
 
-- [ ] **Step 2: Verify**
+- [x] **Step 2: Verify**
 
 Run all gates and a browser pass on `/` and `/admin` (without keys, both must show explicit unavailable states). Capture screenshots only if needed to debug layout. Commit as `feat: add stripe checkout, order emails and admin dashboard`, merge `--no-ff` into `develop`, push.
 
