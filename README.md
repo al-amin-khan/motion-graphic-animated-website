@@ -120,7 +120,8 @@ orders are unavailable rather than faking success.
    `npx wrangler pages dev` has a `dist` directory to serve, and set the same five
    variables in the Cloudflare Pages dashboard for production: `STRIPE_SECRET_KEY`,
    `STRIPE_WEBHOOK_SECRET`, `ADMIN_PASSWORD_HASH`, `RESEND_API_KEY`, `ORDER_FROM_EMAIL`.
-   None are committed.
+   For production you can also keep them in a git-ignored `.env` and push each one with
+   `npx wrangler pages secret put <NAME> --project-name hapi-bottle`. None are committed.
 3. **Admin password.** Generate a hash with `npm run hash:password -- "<your password>"`
    and store the result in `ADMIN_PASSWORD_HASH`. Changing it invalidates all sessions.
    Sign in at `/admin`. Sessions last 24 hours; five failed attempts per IP in 15 minutes

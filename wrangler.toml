@@ -4,8 +4,9 @@
 name = "hapi-bottle"
 pages_build_output_dir = "dist"
 
-# Orders and admin sessions need a KV namespace bound as HAPI_ORDERS.
-# Create one with `npx wrangler kv namespace create HAPI_ORDERS`, then add:
-# [[kv_namespaces]]
-# binding = "HAPI_ORDERS"
-# id = "<namespace-id>"
+# Orders, admin sessions and login counters live in one KV namespace.
+# The id below is the production namespace; `npm run deploy` uploads with this binding,
+# and the same namespace is used by the preview environment.
+[[kv_namespaces]]
+binding = "HAPI_ORDERS"
+id = "49d1403d3b49487f91dd94d5e1d3acec"
