@@ -18,20 +18,38 @@ describe('orders', () => {
     expect(parseOrder(serializeOrder(ORDER))).toEqual(ORDER)
   })
 
-  it('summarizes the four dashboard figures', () => {
+  it('summarizes paid orders and reports unpaid drafts separately', () => {
     const summary = summarizeOrders([
       ORDER,
       { ...ORDER, id: 'cs_test_2', createdAt: '2026-12-08T10:00:00.000Z', amountTotal: 4200 },
+      { ...ORDER, id: 'cs_test_3', paymentStatus: 'pending', amountTotal: 4200 },
     ])
     expect(summary).toEqual({
       count: 2,
       revenue: 12600,
       average: 6300,
       lastOrder: '2026-12-09T10:00:00.000Z',
+      pending: 1,
     })
   })
 
   it('returns a zero summary for no orders', () => {
-    expect(summarizeOrders([])).toEqual({ count: 0, revenue: 0, average: 0, lastOrder: null })
+    expect(summarizeOrders([])).toEqual({
+      count: 0,
+      revenue: 0,
+      average: 0,
+      lastOrder: null,
+      pending: 0,
+    })
+  })
+
+  it('rejects malformed stored records', () => {
+    expect(parseOrder(null)).toBeNull()
+    expect(parseOrder('not json')).toBeNull()
+    expect(parseOrder(JSON.stringify({ id: 'bad' }))).toBeNull()
+    expect(parseOrder(JSON.stringify({ ...ORDER, createdAt: 'not-a-date' }))).toBeNull()
+    expect(parseOrder(JSON.stringify({ ...ORDER, amountTotal: 'free' }))).toBeNull()
+    expect(parseOrder(JSON.stringify({ ...ORDER, emailStatus: 'unknown' }))).toBeNull()
+    expect(parseOrder(JSON.stringify({ ...ORDER, lines: [{ key: 'nope', qty: 1 }] }))).toBeNull()
   })
 })

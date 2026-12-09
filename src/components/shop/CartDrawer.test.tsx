@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ShopProvider } from '../../context/shop'
 import { Nav } from '../layout/Nav'
 import { CartDrawer } from './CartDrawer'
@@ -33,6 +33,8 @@ describe('CartDrawer', () => {
       }),
     )
   })
+
+  afterEach(() => vi.unstubAllGlobals())
 
   it('opens from the bag button and shows each line with its subtotal', async () => {
     const user = userEvent.setup()
@@ -90,5 +92,29 @@ describe('CartDrawer', () => {
 
     expect(screen.queryByText('Peachy Keen')).not.toBeInTheDocument()
     expect(screen.getByText('$84')).toBeInTheDocument()
+  })
+
+  it('shows the real cart total on the checkout button', async () => {
+    const user = userEvent.setup()
+    renderShop()
+
+    await openBag(user)
+
+    expect(screen.getByRole('button', { name: /checkout · \$126/i })).toBeInTheDocument()
+  })
+
+  it('keeps the bag and explains an unavailable checkout', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ error: 'Checkout is not configured' }, { status: 503 })),
+    )
+    const user = userEvent.setup()
+    renderShop()
+
+    await openBag(user)
+    await user.click(screen.getByRole('button', { name: /checkout · \$126/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/not configured yet/i)
+    expect(screen.getByText('Mint Condition')).toBeInTheDocument()
   })
 })

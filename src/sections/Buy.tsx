@@ -32,7 +32,7 @@ export function Buy() {
 
   const handleCheckout = async () => {
     if (cart.lines.length === 0) {
-      notify('Add a bottle to your bag first.')
+      notify(CHECKOUT_COPY.emptyCart)
       return
     }
     setBusy(true)
@@ -183,7 +183,7 @@ export function Buy() {
                 disabled={busy || cart.lines.length === 0}
                 onClick={handleCheckout}
               >
-                {busy ? 'Opening checkout…' : `Checkout · $${subtotal(cart, PRICE) / 100}`}
+                {busy ? CHECKOUT_COPY.opening : CHECKOUT_COPY.buttonLabel(subtotal(cart, PRICE))}
                 <Icon name="arrow" className="size-4" />
               </Button>
             </div>

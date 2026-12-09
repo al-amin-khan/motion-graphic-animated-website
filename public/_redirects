@@ -1,2 +1,4 @@
-# Let a direct visit to /admin load the app shell; the client picks the admin view.
-/admin  /index.html  200
+# Let a direct visit to /admin (with or without a trailing path) load the app shell;
+# the client picks the admin view.
+/admin     /index.html  200
+/admin/*   /index.html  200

@@ -6,7 +6,8 @@ import './index.css'
 import App from './App.tsx'
 import { AdminApp } from './admin/AdminApp'
 
-const isAdmin = window.location.pathname.startsWith('/admin')
+const pathname = window.location.pathname
+const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>{isAdmin ? <AdminApp /> : <App />}</StrictMode>,

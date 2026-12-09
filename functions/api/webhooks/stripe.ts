@@ -5,12 +5,15 @@ import {
   serializeOrder,
   type OrderAddress,
   type OrderRecord,
+  type OrderStore,
 } from '../../../src/lib/orders'
 import { verifyStripeSignature } from '../../../src/lib/stripe-webhook'
 import type { Env } from '../../env'
 import { json } from '../../json'
 
 const ORDER_TTL = 90 * 24 * 60 * 60
+
+type StripeShippingDetails = { name?: string; address?: OrderAddress }
 
 type StripeEvent = {
   id?: string
@@ -22,15 +25,14 @@ type StripeEvent = {
       amount_total?: number
       currency?: string
       customer_details?: { email?: string }
-      shipping_details?: { address?: OrderAddress }
+      collected_information?: { shipping_details?: StripeShippingDetails }
+      shipping_details?: StripeShippingDetails
     }
   }
 }
 
-function save(env: Env, order: OrderRecord): Promise<void> {
-  return env.HAPI_ORDERS.put(orderKey(order.id), serializeOrder(order), {
-    expirationTtl: ORDER_TTL,
-  })
+function save(store: OrderStore, order: OrderRecord): Promise<void> {
+  return store.put(orderKey(order.id), serializeOrder(order), { expirationTtl: ORDER_TTL })
 }
 
 export async function onRequestPost({
@@ -56,27 +58,41 @@ export async function onRequestPost({
     return json({ error: 'Invalid payload' }, 400)
   }
 
-  const session = event.data?.object
-  if (event.type !== 'checkout.session.completed' || !session?.id) return json({ received: true })
-  if (session.payment_status !== 'paid') return json({ received: true })
+  const store = env.HAPI_ORDERS
+  if (!store) return json({ received: true })
 
-  const draft = parseOrder(await env.HAPI_ORDERS.get(orderKey(session.id)))
+  const session = event.data?.object
+  const paidEvent =
+    event.type === 'checkout.session.completed' ||
+    event.type === 'checkout.session.async_payment_succeeded'
+  const failedEvent = event.type === 'checkout.session.async_payment_failed'
+  if (!session?.id || (!paidEvent && !failedEvent)) return json({ received: true })
+
+  const draft = parseOrder(await store.get(orderKey(session.id)))
   if (!draft) return json({ error: 'Order not found' }, 404)
+
+  if (failedEvent) {
+    await save(store, { ...draft, paymentStatus: 'failed', eventId: event.id })
+    return json({ received: true })
+  }
+
+  if (session.payment_status !== 'paid') return json({ received: true })
   if (draft.emailStatus === 'sent') return json({ received: true })
 
+  const shipping = session.collected_information?.shipping_details ?? session.shipping_details
   const order: OrderRecord = {
     ...draft,
     paymentStatus: session.payment_status,
     amountTotal: session.amount_total ?? draft.amountTotal,
     currency: session.currency ?? draft.currency,
     email: session.customer_details?.email,
-    address: session.shipping_details?.address,
+    address: shipping ? { ...(shipping.address ?? {}), name: shipping.name } : undefined,
     eventId: event.id,
     emailStatus: 'pending',
   }
 
-  if (!env.RESEND_API_KEY || !order.email) {
-    await save(env, { ...order, emailStatus: 'not_configured' })
+  if (!env.RESEND_API_KEY || !env.ORDER_FROM_EMAIL || !order.email) {
+    await save(store, { ...order, emailStatus: 'not_configured' })
     return json({ received: true })
   }
 
@@ -94,6 +110,7 @@ export async function onRequestPost({
       body: JSON.stringify({
         from: env.ORDER_FROM_EMAIL,
         to: [order.email],
+        reply_to: env.ORDER_FROM_EMAIL,
         subject: email.subject,
         html: email.html,
         text: email.text,
@@ -102,10 +119,10 @@ export async function onRequestPost({
     if (!response.ok) throw new Error('email provider rejected the message')
     emailId = ((await response.json()) as { id: string }).id
   } catch {
-    await save(env, { ...order, emailStatus: 'failed' })
+    await save(store, { ...order, emailStatus: 'failed' })
     return json({ error: 'Could not send order email' }, 500)
   }
 
-  await save(env, { ...order, emailStatus: 'sent', emailId })
+  await save(store, { ...order, emailStatus: 'sent', emailId })
   return json({ received: true })
 }

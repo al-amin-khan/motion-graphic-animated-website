@@ -13,18 +13,24 @@ const hash = pbkdf2Sync('secret', Buffer.from(salt, 'base64'), 10000, 32, 'sha25
 )
 const passwordHash = `pbkdf2$10000$${salt}$${hash}`
 
+type PutCall = { key: string; value: string; options?: { expirationTtl?: number } }
+
 function fakeStore(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial))
+  const puts: PutCall[] = []
   return {
     data,
+    puts,
     get: vi.fn(async (key: string) => data.get(key) ?? null),
-    put: vi.fn(async (key: string, value: string) => {
+    put: vi.fn(async (key: string, value: string, options?: { expirationTtl?: number }) => {
       data.set(key, value)
+      puts.push({ key, value, options })
     }),
     list: vi.fn(async (options?: { prefix?: string }) => ({
       keys: [...data.keys()]
         .filter((key) => !options?.prefix || key.startsWith(options.prefix))
         .map((name) => ({ name })),
+      list_complete: true,
     })),
     delete: vi.fn(async (key: string) => {
       data.delete(key)
@@ -42,14 +48,6 @@ function env(store: ReturnType<typeof fakeStore>, overrides: Partial<Env> = {}):
     HAPI_ORDERS: store,
     ...overrides,
   }
-}
-
-function loginRequest(password: string, origin = 'https://example.com') {
-  return new Request('https://example.com/api/admin/login', {
-    method: 'POST',
-    headers: { Origin: origin, 'CF-Connecting-IP': '1.2.3.4' },
-    body: JSON.stringify({ password }),
-  })
 }
 
 const ORDER: OrderRecord = {
@@ -71,8 +69,24 @@ async function validSession(store: ReturnType<typeof fakeStore>) {
   return `hapi_admin=${token}`
 }
 
+function loginRequest(
+  password: string,
+  origin = 'https://example.com',
+  body = JSON.stringify({ password }),
+) {
+  return new Request('https://example.com/api/admin/login', {
+    method: 'POST',
+    headers: {
+      Origin: origin,
+      'CF-Connecting-IP': '1.2.3.4',
+      'Content-Type': 'application/json',
+    },
+    body,
+  })
+}
+
 describe('admin login', () => {
-  it('sets a hardened cookie and stores a session hash', async () => {
+  it('sets a hardened cookie and stores a session hash with a 24-hour TTL', async () => {
     const store = fakeStore()
     const response = await login({ request: loginRequest('secret'), env: env(store) })
 
@@ -80,13 +94,20 @@ describe('admin login', () => {
     const cookie = response.headers.get('Set-Cookie') ?? ''
     expect(cookie).toContain('HttpOnly')
     expect(cookie).toContain('SameSite=Strict')
-    expect([...store.data.keys()].some((key) => key.startsWith('session:'))).toBe(true)
+    const sessionKey = [...store.data.keys()].find((key) => key.startsWith('session:'))
+    expect(sessionKey).toBeDefined()
+    expect(store.puts.find((call) => call.key === sessionKey)?.options?.expirationTtl).toBe(
+      24 * 60 * 60,
+    )
   })
 
-  it('returns a generic 401 for a wrong password', async () => {
-    const response = await login({ request: loginRequest('wrong'), env: env(fakeStore()) })
+  it('returns a generic 401 for a wrong password and counts the attempt', async () => {
+    const store = fakeStore()
+    const response = await login({ request: loginRequest('wrong'), env: env(store) })
     expect(response.status).toBe(401)
     expect(await response.text()).not.toContain('password')
+    const attempt = store.puts.find((call) => call.key.startsWith('login:attempts:'))
+    expect(attempt?.options?.expirationTtl).toBe(15 * 60)
   })
 
   it('rate limits after five attempts', async () => {
@@ -113,6 +134,26 @@ describe('admin login', () => {
       env: env(fakeStore(), { ADMIN_PASSWORD_HASH: '' }),
     })
     expect(response.status).toBe(503)
+  })
+
+  it('returns 503 for a malformed password hash', async () => {
+    const response = await login({
+      request: loginRequest('secret'),
+      env: env(fakeStore(), { ADMIN_PASSWORD_HASH: 'pbkdf2$310000$YOUR_BASE64_SALT$YOUR_HASH' }),
+    })
+    expect(response.status).toBe(503)
+  })
+
+  it('rejects an oversized login body before hashing', async () => {
+    const response = await login({
+      request: loginRequest(
+        'secret',
+        'https://example.com',
+        JSON.stringify({ password: 'secret', padding: 'x'.repeat(5000) }),
+      ),
+      env: env(fakeStore()),
+    })
+    expect(response.status).toBe(413)
   })
 
   it('clears the session on logout', async () => {
@@ -157,10 +198,50 @@ describe('orders endpoint', () => {
     expect(body.orders.map((order) => order.id)).toEqual(['cs_b', 'cs_a'])
   })
 
+  it('follows the KV list cursor so older orders are not dropped', async () => {
+    const store = fakeStore({
+      'order:cs_a': serializeOrder(ORDER),
+      'order:cs_b': serializeOrder({ ...ORDER, id: 'cs_b' }),
+    })
+    const cookie = await validSession(store)
+    store.list.mockImplementation(async (options?: { prefix?: string; cursor?: string }) => {
+      if (options?.cursor === 'page-2') {
+        return { keys: [{ name: 'order:cs_b' }], list_complete: true }
+      }
+      return { keys: [{ name: 'order:cs_a' }], list_complete: false, cursor: 'page-2' }
+    })
+
+    const response = await orders({
+      request: new Request('https://example.com/api/orders', { headers: { Cookie: cookie } }),
+      env: env(store),
+    })
+
+    expect(response.status).toBe(200)
+    const body = (await response.json()) as { orders: OrderRecord[] }
+    expect(body.orders.map((order) => order.id).sort()).toEqual(['cs_a', 'cs_b'])
+    expect(store.list).toHaveBeenCalledTimes(2)
+  })
+
+  it('skips a malformed stored record instead of failing the list', async () => {
+    const store = fakeStore({
+      'order:cs_a': serializeOrder(ORDER),
+      'order:bad': JSON.stringify({ id: 'bad', lines: [{ key: 'mint', qty: 1 }] }),
+    })
+    const cookie = await validSession(store)
+    const response = await orders({
+      request: new Request('https://example.com/api/orders', { headers: { Cookie: cookie } }),
+      env: env(store),
+    })
+
+    expect(response.status).toBe(200)
+    const body = (await response.json()) as { orders: OrderRecord[] }
+    expect(body.orders.map((order) => order.id)).toEqual(['cs_a'])
+  })
+
   it('reports missing KV configuration', async () => {
     const response = await orders({
       request: new Request('https://example.com/api/orders'),
-      env: { ...env(fakeStore()), HAPI_ORDERS: undefined as unknown as Env['HAPI_ORDERS'] },
+      env: env(fakeStore(), { HAPI_ORDERS: undefined }),
     })
     expect(response.status).toBe(503)
   })

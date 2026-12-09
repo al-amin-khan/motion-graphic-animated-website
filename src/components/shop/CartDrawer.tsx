@@ -139,7 +139,7 @@ export function CartDrawer() {
               disabled={cart.lines.length === 0 || busy}
               onClick={handleCheckout}
             >
-              {busy ? 'Opening checkout…' : `Checkout · $${total / 100}`}
+              {busy ? CHECKOUT_COPY.opening : CHECKOUT_COPY.buttonLabel(total)}
               <Icon name="arrow" className="size-4" />
             </Button>
             {error && (
@@ -150,9 +150,7 @@ export function CartDrawer() {
                 {error}
               </p>
             )}
-            <p className="mt-3 text-center text-[0.7rem] text-ink/45">
-              Payment is handled securely by Stripe. Card details never touch this site.
-            </p>
+            <p className="mt-3 text-center text-[0.7rem] text-ink/45">{CHECKOUT_COPY.secure}</p>
           </div>
         </motion.div>
       )}

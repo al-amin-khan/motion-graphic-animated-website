@@ -64,8 +64,12 @@ export const PRICE = 42
 export const CHECKOUT_COPY = {
   unavailable: 'Checkout is not configured yet — please try again later.',
   error: 'Checkout could not start. Your bag is still here.',
-  success: 'Order confirmed — your details are on their way to your inbox.',
+  success: 'Order confirmed — thanks for drinking happy.',
   cancelled: 'Checkout was cancelled. Nothing was charged.',
+  opening: 'Opening checkout…',
+  emptyCart: 'Add a bottle to your bag first.',
+  secure: 'Payment is handled securely by Stripe. Card details never touch this site.',
+  buttonLabel: (total: number) => `Checkout · $${total}`,
 }
 
 export const SHIPPING_COUNTRIES = [

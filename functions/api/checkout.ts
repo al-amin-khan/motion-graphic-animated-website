@@ -5,6 +5,7 @@ import type { Env } from '../env'
 import { json } from '../json'
 
 const ORDER_TTL = 90 * 24 * 60 * 60
+const MAX_BODY_BYTES = 4096
 
 export async function onRequestPost({
   request,
@@ -13,12 +14,24 @@ export async function onRequestPost({
   request: Request
   env: Env
 }): Promise<Response> {
-  if (!env.STRIPE_SECRET_KEY) return json({ error: 'Checkout is not configured' }, 503)
+  if (!env.STRIPE_SECRET_KEY || !env.HAPI_ORDERS) {
+    return json({ error: 'Checkout is not configured' }, 503)
+  }
+
+  if (!(request.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) {
+    return json({ error: 'Unsupported content type' }, 415)
+  }
+
+  // Reject oversized bodies before buffering them, then keep the post-read check as a backstop.
+  const declaredLength = Number(request.headers.get('content-length') ?? '0')
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    return json({ error: 'Request too large' }, 413)
+  }
 
   let body: unknown
   try {
     const text = await request.text()
-    if (text.length > 4096) return json({ error: 'Request too large' }, 413)
+    if (text.length > MAX_BODY_BYTES) return json({ error: 'Request too large' }, 413)
     body = JSON.parse(text)
   } catch {
     return json({ error: 'Invalid request' }, 400)

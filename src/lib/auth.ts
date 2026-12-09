@@ -7,13 +7,35 @@ export function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
   return difference === 0
 }
 
-function fromBase64(value: string): Uint8Array<ArrayBuffer> {
-  const decoded = atob(value)
-  const bytes = new Uint8Array(new ArrayBuffer(decoded.length))
-  for (let index = 0; index < decoded.length; index += 1) {
-    bytes[index] = decoded.charCodeAt(index)
+function fromBase64(value: string): Uint8Array<ArrayBuffer> | null {
+  try {
+    const decoded = atob(value)
+    const bytes = new Uint8Array(new ArrayBuffer(decoded.length))
+    for (let index = 0; index < decoded.length; index += 1) {
+      bytes[index] = decoded.charCodeAt(index)
+    }
+    return bytes
+  } catch {
+    return null
   }
-  return bytes
+}
+
+type ParsedPasswordHash = { iterations: number; salt: string; hash: Uint8Array<ArrayBuffer> }
+
+function parsePasswordHash(stored: string): ParsedPasswordHash | null {
+  const [scheme, iterations, salt, hash] = stored.split('$')
+  if (scheme !== 'pbkdf2' || !iterations || !salt || !hash) return null
+  const parsedIterations = Number(iterations)
+  if (!Number.isInteger(parsedIterations) || parsedIterations < 10000) return null
+  const saltBytes = fromBase64(salt)
+  const hashBytes = fromBase64(hash)
+  if (!saltBytes || saltBytes.length === 0 || !hashBytes || hashBytes.length !== 32) return null
+  return { iterations: parsedIterations, salt, hash: hashBytes }
+}
+
+/** True when ADMIN_PASSWORD_HASH has the expected `pbkdf2$iterations$salt$hash` shape. */
+export function isPasswordHashConfigured(stored: string | undefined): boolean {
+  return Boolean(stored && parsePasswordHash(stored))
 }
 
 export async function hashPassword(
@@ -21,6 +43,8 @@ export async function hashPassword(
   salt: string,
   iterations: number,
 ): Promise<Uint8Array> {
+  const saltBytes = fromBase64(salt)
+  if (!saltBytes) throw new Error('Invalid password salt')
   const key = await crypto.subtle.importKey(
     'raw',
     new TextEncoder().encode(password),
@@ -29,7 +53,7 @@ export async function hashPassword(
     ['deriveBits'],
   )
   const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt: fromBase64(salt), iterations, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
     key,
     256,
   )
@@ -37,12 +61,14 @@ export async function hashPassword(
 }
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [scheme, iterations, salt, hash] = stored.split('$')
-  if (scheme !== 'pbkdf2' || !iterations || !salt || !hash) return false
-  const parsedIterations = Number(iterations)
-  if (!Number.isInteger(parsedIterations) || parsedIterations < 10000) return false
-  const derived = await hashPassword(password, salt, parsedIterations)
-  return constantTimeEqual(derived, fromBase64(hash))
+  const parsed = parsePasswordHash(stored)
+  if (!parsed) return false
+  try {
+    const derived = await hashPassword(password, parsed.salt, parsed.iterations)
+    return constantTimeEqual(derived, parsed.hash)
+  } catch {
+    return false
+  }
 }
 
 export async function sha256Hex(value: string): Promise<string> {

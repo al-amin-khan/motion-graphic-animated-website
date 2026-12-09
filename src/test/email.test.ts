@@ -34,6 +34,7 @@ describe('buildOrderEmail', () => {
     expect(email.html).not.toContain('<script>')
     expect(email.html).toContain('&lt;script&gt;')
     expect(email.html).toContain('Mint Condition')
+    expect(email.html).toContain('Subtotal')
     expect(email.html).toContain('$84.00')
     expect(email.html).toContain('Berlin')
     expect(email.text).toContain('1 Main St')

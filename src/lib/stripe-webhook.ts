@@ -16,16 +16,20 @@ export async function verifyStripeSignature(
   secret: string,
   now = Math.floor(Date.now() / 1000),
 ): Promise<boolean> {
-  const parts = header.split(',').map((part) => part.split('='))
+  const parts = header.split(',').map((part) => part.trim().split('='))
   const timestamp = parts.find(([key]) => key === 't')?.[1]
-  const signature = parts.find(([key]) => key === 'v1')?.[1]
-  if (!timestamp || !signature) return false
+  // Stripe sends more than one v1 during secret rotation; any valid signature is enough.
+  const signatures = parts
+    .filter(([key]) => key === 'v1')
+    .map(([, value]) => value)
+    .filter((value): value is string => Boolean(value))
+  if (!timestamp || signatures.length === 0) return false
 
   const sentAt = Number(timestamp)
   if (!Number.isFinite(sentAt) || Math.abs(now - sentAt) > 300) return false
 
-  const expectedBytes = fromHex(signature)
-  if (!expectedBytes) return false
+  const expected = signatures.map(fromHex).filter((bytes): bytes is Uint8Array => bytes !== null)
+  if (expected.length === 0) return false
 
   const key = await crypto.subtle.importKey(
     'raw',
@@ -37,5 +41,5 @@ export async function verifyStripeSignature(
   const actual = new Uint8Array(
     await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${timestamp}.${payload}`)),
   )
-  return constantTimeEqual(actual, expectedBytes)
+  return expected.some((bytes) => constantTimeEqual(actual, bytes))
 }

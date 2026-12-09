@@ -29,4 +29,9 @@ describe('verifyStripeSignature', () => {
       verifyStripeSignature('{"id":"evt_1"}', signed('{"id":"evt_1"}', old), secret, now),
     ).resolves.toBe(false)
   })
+
+  it('accepts any valid signature during secret rotation', async () => {
+    const header = signed('{"id":"evt_1"}').replace('v1=', 'v1=deadbeef,v1=')
+    await expect(verifyStripeSignature('{"id":"evt_1"}', header, secret, now)).resolves.toBe(true)
+  })
 })

@@ -1,10 +1,30 @@
 import { useState } from 'react'
-import { getVariant } from '../data/site'
+import { PRICE, getVariant } from '../data/site'
 import { formatAddress } from '../lib/email'
 import { summarizeOrders, type OrderRecord } from '../lib/orders'
 
 function money(amount: number, currency: string): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount / 100)
+}
+
+function date(value: string): string {
+  return new Date(value).toLocaleDateString('en-GB')
+}
+
+function StatusPill({ value }: { value: string }) {
+  const tone =
+    value === 'paid' || value === 'sent'
+      ? 'bg-mint-200'
+      : value === 'failed'
+        ? 'bg-peach-200'
+        : 'bg-cream'
+  return (
+    <span
+      className={`rounded-full border-2 border-ink/15 ${tone} px-3 py-1 text-[0.65rem] font-bold`}
+    >
+      {value}
+    </span>
+  )
 }
 
 export function AdminDashboard({
@@ -24,12 +44,12 @@ export function AdminDashboard({
   )
 
   const figures = [
-    { label: 'Orders', value: String(summary.count) },
+    { label: 'Paid orders', value: String(summary.count) },
     { label: 'Revenue', value: money(summary.revenue, 'usd') },
     { label: 'Average order', value: money(summary.average, 'usd') },
     {
       label: 'Last order',
-      value: summary.lastOrder ? new Date(summary.lastOrder).toLocaleDateString('en-GB') : '—',
+      value: summary.lastOrder ? date(summary.lastOrder) : '—',
     },
   ]
 
@@ -69,7 +89,15 @@ export function AdminDashboard({
 
         <section className="sticker mt-6 overflow-hidden rounded-2xl bg-white/70">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink/10 p-5">
-            <h2 className="font-display text-xl font-bold">Recent orders</h2>
+            <div>
+              <h2 className="font-display text-xl font-bold">Recent orders</h2>
+              {summary.pending > 0 && (
+                <p className="mt-1 text-[0.72rem] text-ink/50">
+                  {summary.pending} unpaid checkout{summary.pending === 1 ? '' : 's'} not counted in
+                  the figures.
+                </p>
+              )}
+            </div>
             <label htmlFor="order-search" className="sr-only">
               Search orders
             </label>
@@ -84,16 +112,20 @@ export function AdminDashboard({
           </div>
 
           {filtered.length === 0 ? (
-            <p className="p-8 text-center text-[0.85rem] text-ink/50">No orders yet.</p>
+            <p className="p-8 text-center text-[0.85rem] text-ink/50">
+              {orders.length === 0 ? 'No orders yet.' : 'No orders match that search.'}
+            </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[42rem] border-collapse text-left text-[0.82rem]">
+              <table className="w-full min-w-[56rem] border-collapse text-left text-[0.82rem]">
                 <thead>
                   <tr className="font-display text-[0.58rem] font-bold tracking-[0.18em] text-ink/45 uppercase">
+                    <th className="p-4">Date</th>
                     <th className="p-4">Order</th>
                     <th className="p-4">Buyer</th>
                     <th className="p-4">Items</th>
                     <th className="p-4">Total</th>
+                    <th className="p-4">Payment</th>
                     <th className="p-4">Email</th>
                     <th className="p-4" />
                   </tr>
@@ -101,6 +133,7 @@ export function AdminDashboard({
                 <tbody>
                   {filtered.map((order) => (
                     <tr key={order.id} className="border-t-2 border-ink/10">
+                      <td className="p-4 whitespace-nowrap">{date(order.createdAt)}</td>
                       <td className="p-4 font-display font-bold">{order.id}</td>
                       <td className="p-4">{order.email ?? '—'}</td>
                       <td className="p-4">
@@ -112,9 +145,10 @@ export function AdminDashboard({
                         {money(order.amountTotal, order.currency)}
                       </td>
                       <td className="p-4">
-                        <span className="rounded-full border-2 border-ink/15 bg-cream px-3 py-1 text-[0.65rem] font-bold">
-                          {order.emailStatus}
-                        </span>
+                        <StatusPill value={order.paymentStatus} />
+                      </td>
+                      <td className="p-4">
+                        <StatusPill value={order.emailStatus} />
                       </td>
                       <td className="p-4">
                         <button
@@ -139,7 +173,7 @@ export function AdminDashboard({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-display text-[0.58rem] font-bold tracking-[0.2em] text-ink/50 uppercase">
-                  Order detail
+                  Order detail · {date(selected.createdAt)}
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-extrabold">{selected.id}</h2>
               </div>
@@ -161,14 +195,29 @@ export function AdminDashboard({
                 <dt className="font-bold text-ink/50">Shipping address</dt>
                 <dd className="mt-1">{formatAddress(selected.address ?? {}) || '—'}</dd>
               </div>
+              <div className="sm:col-span-2">
+                <dt className="font-bold text-ink/50">Items</dt>
+                <dd className="mt-1">
+                  <ul className="space-y-1">
+                    {selected.lines.map((line) => (
+                      <li key={line.key}>
+                        {getVariant(line.key).name} × {line.qty} ·{' '}
+                        {money(PRICE * 100 * line.qty, selected.currency)}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
               <div>
                 <dt className="font-bold text-ink/50">Payment</dt>
-                <dd className="mt-1">{selected.paymentStatus}</dd>
+                <dd className="mt-1">
+                  <StatusPill value={selected.paymentStatus} />
+                </dd>
               </div>
               <div>
                 <dt className="font-bold text-ink/50">Confirmation email</dt>
                 <dd className="mt-1">
-                  {selected.emailStatus}
+                  <StatusPill value={selected.emailStatus} />
                   {selected.emailId ? ` · ${selected.emailId}` : ''}
                 </dd>
               </div>

@@ -28,6 +28,15 @@ const ORDERS: OrderRecord[] = [
     address: { name: 'Grace', city: 'Paris', country: 'FR' },
     emailStatus: 'not_configured',
   },
+  {
+    id: 'cs_c',
+    createdAt: '2026-12-07T10:00:00.000Z',
+    lines: [{ key: 'oat', qty: 1 }],
+    amountTotal: 4200,
+    currency: 'usd',
+    paymentStatus: 'pending',
+    emailStatus: 'pending',
+  },
 ]
 
 function respond(url: string, init?: RequestInit): Response {
@@ -84,6 +93,7 @@ describe('AdminApp', () => {
 
     expect(await screen.findByText('2')).toBeInTheDocument()
     expect(screen.getByText('ada@example.com')).toBeInTheDocument()
+    expect(screen.getByText(/1 unpaid checkout/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /sign out/i })).toBeInTheDocument()
   })
 

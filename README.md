@@ -98,7 +98,8 @@ cart storage parsing and the cart reducer — lives in `src/lib/` and is tested 
 Component tests cover the mobile menu's focus/Escape contract, the Buy quantity stepper,
 checkout errors and the admin dashboard's login/search/detail states. The Pages Functions
 are tested directly with fake KV and mocked `fetch`: cart validation, webhook signatures,
-email escaping and idempotency, session cookies and rate limiting. GSAP timelines are
+current and legacy Stripe shipping shapes, async payment events, KV TTLs, email escaping
+and idempotency, session cookies and rate limiting. GSAP timelines are
 deliberately not unit-tested: jsdom has no layout, so those sequences are verified in a
 real browser instead.
 
@@ -111,18 +112,23 @@ until you add credentials — without them the site clearly reports that checkou
 orders are unavailable rather than faking success.
 
 1. **KV namespace.** Run `npx wrangler kv namespace create HAPI_ORDERS`, then uncomment
-   the `[[kv_namespaces]]` block in `wrangler.toml` and paste the namespace id. The same
-   store holds orders, admin sessions and login-rate-limit counters.
-2. **Secrets.** Copy `.dev.vars.example` to `.dev.vars` for local work with
-   `npx wrangler pages dev`, and set the same five variables in the Cloudflare Pages
-   dashboard for production: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
-   `ADMIN_PASSWORD_HASH`, `RESEND_API_KEY`, `ORDER_FROM_EMAIL`. None are committed.
+   the `[[kv_namespaces]]` block in `wrangler.toml` and paste the namespace id for the
+   production environment (repeat for each preview environment you use). The same store
+   holds orders, admin sessions and login-rate-limit counters; order records expire after
+   90 days.
+2. **Secrets.** Copy `.dev.vars.example` to `.dev.vars`, run `npm run build` once so
+   `npx wrangler pages dev` has a `dist` directory to serve, and set the same five
+   variables in the Cloudflare Pages dashboard for production: `STRIPE_SECRET_KEY`,
+   `STRIPE_WEBHOOK_SECRET`, `ADMIN_PASSWORD_HASH`, `RESEND_API_KEY`, `ORDER_FROM_EMAIL`.
+   None are committed.
 3. **Admin password.** Generate a hash with `npm run hash:password -- "<your password>"`
    and store the result in `ADMIN_PASSWORD_HASH`. Changing it invalidates all sessions.
    Sign in at `/admin`. Sessions last 24 hours; five failed attempts per IP in 15 minutes
-   are blocked.
+   are blocked. The dashboard is disallowed in `robots.txt` and served with
+   `X-Robots-Tag: noindex`.
 4. **Stripe.** In test mode, point a webhook at `https://<your-domain>/api/webhooks/stripe`
-   and subscribe to `checkout.session.completed`. Use its signing secret for
+   and subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`
+   and `checkout.session.async_payment_failed`. Use its signing secret for
    `STRIPE_WEBHOOK_SECRET`. Checkout collects a US or European shipping address and the
    buyer's email; Stripe hosts the payment page. Test cards start with `4242`.
 5. **Email.** Verify a sending domain in Resend and put a sender address such as
@@ -171,9 +177,9 @@ deploy needs `npx wrangler login`; after that the OAuth token is cached locally.
 | File                 | What it sets                                                                                                 |
 | -------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `public/_headers`    | CSP, HSTS, `nosniff`, `X-Frame-Options`, `Permissions-Policy`; `/assets/*` gets `immutable` one-year caching |
-| `public/_redirects`  | none — the site has no client-side routes                                                                    |
+| `public/_redirects`  | `/admin` and `/admin/*` load the app shell; other paths have no client-side routes                           |
 | `.nvmrc`             | Node 22 for the build image                                                                                  |
-| `public/robots.txt`  | allows all crawlers, points at the sitemap                                                                   |
+| `public/robots.txt`  | allows crawlers except `/admin`, points at the sitemap                                                       |
 | `public/sitemap.xml` | the single page                                                                                              |
 
 ### Continuous deployment
