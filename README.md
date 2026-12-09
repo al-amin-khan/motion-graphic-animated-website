@@ -74,7 +74,22 @@ Every pinned or scrubbed sequence lives inside `gsap.matchMedia`, so mobile and 
 - Fonts are self-hosted via fontsource with `font-display: swap`.
 - Static hosting on Cloudflare Pages with a strict CSP, HSTS, `X-Content-Type-Options: nosniff`, and immutable caching for hashed assets. `public/404.html` handles unknown routes (no SPA soft-404s).
 
-Measured on the live site (desktop, headless Chromium, no throttling): FCP/LCP ~268 ms, CLS 0, TTFB ~30 ms, one 104 ms long task. A throttled mobile Lighthouse run is the next number to capture.
+Throttled mobile Lighthouse against the production preview: performance **94**, FCP **0.9 s**,
+LCP **0.9 s**, CLS **0**, TBT **250 ms**. Raw artifact:
+[`docs/lighthouse-mobile.json`](docs/lighthouse-mobile.json). Reproduce it with:
+
+```bash
+npm run build && npm run preview
+npx lighthouse http://localhost:4173 --form-factor=mobile \
+  --throttling-method=simulate --output=json \
+  --output-path=docs/lighthouse-mobile.json --chrome-flags="--headless=new --no-sandbox"
+```
+
+The JavaScript budget is checked on every build and in CI with
+`npm run budget` (currently **210 kB gzip**, measured **198.5 kB**). Vendored
+`gsap`, `motion` and React are split into their own chunks, and the furthest
+below-fold sections are lazy-loaded with a reserved height and a ScrollTrigger
+refresh after mount.
 
 ## Testing
 
