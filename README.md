@@ -95,21 +95,46 @@ refresh after mount.
 
 Vitest runs with jsdom and Testing Library (`npm test`). Pure logic — variant lookup,
 cart storage parsing and the cart reducer — lives in `src/lib/` and is tested directly.
-Component tests cover the mobile menu's focus/Escape contract and the Buy quantity
-stepper. GSAP timelines are deliberately not unit-tested: jsdom has no layout, so
-those sequences are verified in a real browser instead.
+Component tests cover the mobile menu's focus/Escape contract, the Buy quantity stepper,
+checkout errors and the admin dashboard's login/search/detail states. The Pages Functions
+are tested directly with fake KV and mocked `fetch`: cart validation, webhook signatures,
+email escaping and idempotency, session cookies and rate limiting. GSAP timelines are
+deliberately not unit-tested: jsdom has no layout, so those sequences are verified in a
+real browser instead.
 
 The same suite runs in the pre-commit hook and in CI, before typecheck and build.
 
-## What is simulated
+## Store setup
 
-This is a design showcase, not a store. No payment is taken and no email is sent:
+The checkout, order email and admin dashboard are real integrations. Nothing works
+until you add credentials — without them the site clearly reports that checkout or
+orders are unavailable rather than faking success.
 
-- The bag is stored in `localStorage` and is not connected to a checkout.
-- The footer newsletter validates an address locally and does not submit it
-  anywhere; no email is sent.
-- Footer links to shipping and warranty open the matching FAQ answer rather than
-  navigating to separate pages.
+1. **KV namespace.** Run `npx wrangler kv namespace create HAPI_ORDERS`, then uncomment
+   the `[[kv_namespaces]]` block in `wrangler.toml` and paste the namespace id. The same
+   store holds orders, admin sessions and login-rate-limit counters.
+2. **Secrets.** Copy `.dev.vars.example` to `.dev.vars` for local work with
+   `npx wrangler pages dev`, and set the same five variables in the Cloudflare Pages
+   dashboard for production: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+   `ADMIN_PASSWORD_HASH`, `RESEND_API_KEY`, `ORDER_FROM_EMAIL`. None are committed.
+3. **Admin password.** Generate a hash with `npm run hash:password -- "<your password>"`
+   and store the result in `ADMIN_PASSWORD_HASH`. Changing it invalidates all sessions.
+   Sign in at `/admin`. Sessions last 24 hours; five failed attempts per IP in 15 minutes
+   are blocked.
+4. **Stripe.** In test mode, point a webhook at `https://<your-domain>/api/webhooks/stripe`
+   and subscribe to `checkout.session.completed`. Use its signing secret for
+   `STRIPE_WEBHOOK_SECRET`. Checkout collects a US or European shipping address and the
+   buyer's email; Stripe hosts the payment page. Test cards start with `4242`.
+5. **Email.** Verify a sending domain in Resend and put a sender address such as
+   `HAPI <orders@your-domain.com>` in `ORDER_FROM_EMAIL`. The confirmation message is
+   sent on a paid session, is idempotent per order, and is never used for marketing.
+
+The footer newsletter is still a labelled demo: it validates locally and sends nothing.
+Footer links to shipping and warranty open the matching FAQ answer.
+
+Pages Functions in `functions/` are deployed with the static build by `npm run deploy`.
+No Stripe or Resend SDK is used: both APIs are called with `fetch`, and Stripe webhook
+signatures are verified with Web Crypto.
 
 ## Workflow
 

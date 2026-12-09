@@ -6,10 +6,13 @@ import { Button } from '../components/ui/Button'
 import { Icon } from '../components/ui/Icons'
 import { Stars } from '../components/ui/Stars'
 import { useShop } from '../context/shop-context'
-import { PERKS, PRICE, getVariant } from '../data/site'
+import { CHECKOUT_COPY, PERKS, PRICE, getVariant } from '../data/site'
+import { subtotal } from '../lib/cart'
+import { startCheckout } from '../lib/start-checkout'
 
 export function Buy() {
   const { variantKey, setVariantKey, addToCart, cart } = useShop()
+  const [busy, setBusy] = useState(false)
   const variant = getVariant(variantKey)
   const [qty, setQty] = useState(1)
   const [toast, setToast] = useState<string | null>(null)
@@ -25,6 +28,20 @@ export function Buy() {
     setToast(message)
     if (timer.current) window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setToast(null), 3800)
+  }
+
+  const handleCheckout = async () => {
+    if (cart.lines.length === 0) {
+      notify('Add a bottle to your bag first.')
+      return
+    }
+    setBusy(true)
+    try {
+      await startCheckout(cart.lines)
+    } catch (cause) {
+      notify(cause instanceof Error ? cause.message : CHECKOUT_COPY.error)
+      setBusy(false)
+    }
   }
 
   const handleAdd = () => {
@@ -158,6 +175,16 @@ export function Buy() {
               <Button size="lg" className="min-w-[12rem] flex-1" onClick={handleAdd}>
                 Add {qty > 1 ? `${qty} ` : ''}to bag · ${PRICE * qty}
                 <Icon name="bag" className="size-4" />
+              </Button>
+              <Button
+                variant="cream"
+                size="lg"
+                className="min-w-[11rem]"
+                disabled={busy || cart.lines.length === 0}
+                onClick={handleCheckout}
+              >
+                {busy ? 'Opening checkout…' : `Checkout · $${subtotal(cart, PRICE) / 100}`}
+                <Icon name="arrow" className="size-4" />
               </Button>
             </div>
 

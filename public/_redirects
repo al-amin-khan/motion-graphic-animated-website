@@ -1,0 +1,2 @@
+# Let a direct visit to /admin load the app shell; the client picks the admin view.
+/admin  /index.html  200

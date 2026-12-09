@@ -1,6 +1,7 @@
 import { lazy, useEffect } from 'react'
 import Lenis from 'lenis'
 import { CartDrawer } from './components/shop/CartDrawer'
+import { CheckoutNotice } from './components/layout/CheckoutNotice'
 import { LazySection } from './components/ui/LazySection'
 import { Footer } from './components/layout/Footer'
 import { Nav } from './components/layout/Nav'
@@ -79,6 +80,7 @@ export default function App() {
       <Preloader />
       <Nav />
       <CartDrawer />
+      <CheckoutNotice />
 
       <main id="main">
         <Hero />
