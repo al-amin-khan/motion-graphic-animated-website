@@ -14,7 +14,7 @@ import { ShopContext } from './shop-context'
 
 function initialCart(): CartState {
   if (typeof window === 'undefined') return defaultCart()
-  return readCart(window.localStorage)
+  return readCart()
 }
 
 export function ShopProvider({ children }: { children: ReactNode }) {
@@ -25,7 +25,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const cartCount = lineCount(cart)
 
   useEffect(() => {
-    writeCart(window.localStorage, cart)
+    writeCart(cart)
   }, [cart])
 
   const setVariantKey = useCallback((key: VariantKey) => {

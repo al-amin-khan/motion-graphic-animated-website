@@ -6,10 +6,16 @@ export function registerLenis(instance: Lenis | null) {
   lenis = instance
 }
 
+let pendingFaqId: string | null = null
+
 /** Smooth-scroll to a section, accounting for the fixed header. */
-export function scrollToId(id: string) {
+export function scrollToId(id: string, attempt = 0) {
   const el = document.getElementById(id)
-  if (!el) return
+  if (!el) {
+    // A lazy section may still be loading. Retry briefly instead of losing the click.
+    if (attempt < 30) requestAnimationFrame(() => scrollToId(id, attempt + 1))
+    return
+  }
 
   if (lenis) {
     lenis.scrollTo(el, { offset: -84, duration: 1.15 })
@@ -19,10 +25,18 @@ export function scrollToId(id: string) {
   }
 }
 
+/** Remember an FAQ request so a lazily mounted Faq can honour it. */
+export function consumePendingFaq() {
+  const id = pendingFaqId
+  pendingFaqId = null
+  return id
+}
+
 /** Ask the FAQ section to open a specific answer, then scroll it into view. */
 export function scrollToFaq(id: string) {
+  pendingFaqId = id
   window.dispatchEvent(new CustomEvent('hapi:faq', { detail: { id } }))
-  scrollToId('faq')
+  scrollToId(document.getElementById(`faq-${id}`) ? `faq-${id}` : 'faq')
 }
 
 export function scrollToTop() {

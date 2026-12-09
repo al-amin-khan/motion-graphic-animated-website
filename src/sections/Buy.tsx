@@ -9,7 +9,7 @@ import { useShop } from '../context/shop-context'
 import { PERKS, PRICE, getVariant } from '../data/site'
 
 export function Buy() {
-  const { variantKey, setVariantKey, addToCart } = useShop()
+  const { variantKey, setVariantKey, addToCart, cart } = useShop()
   const variant = getVariant(variantKey)
   const [qty, setQty] = useState(1)
   const [toast, setToast] = useState<string | null>(null)
@@ -28,8 +28,14 @@ export function Buy() {
   }
 
   const handleAdd = () => {
-    addToCart(qty)
-    notify(`Added ${qty} × ${variant.name} to your bag.`)
+    const current = cart.lines.find((line) => line.key === variantKey)?.qty ?? 0
+    const added = Math.min(qty, Math.max(0, 9 - current))
+    if (added === 0) {
+      notify(`Your bag already has the max of 9 ${variant.name}.`)
+      return
+    }
+    addToCart(added)
+    notify(`Added ${added} × ${variant.name} to your bag.`)
   }
 
   return (

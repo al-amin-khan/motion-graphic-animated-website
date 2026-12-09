@@ -46,6 +46,22 @@ describe('readCart', () => {
     })
   })
 
+  it('survives a throwing localStorage getter', () => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new Error('storage blocked')
+      },
+    })
+
+    try {
+      expect(readCart()).toEqual(DEFAULT)
+      expect(() => writeCart(DEFAULT)).not.toThrow()
+    } finally {
+      Reflect.deleteProperty(window, 'localStorage')
+    }
+  })
+
   it('round-trips a versioned cart', () => {
     const store = fakeStore()
     const cart: CartState = {
@@ -53,7 +69,7 @@ describe('readCart', () => {
       variantKey: 'mint',
       lines: [{ key: 'mint', qty: 3 }],
     }
-    writeCart(store, cart)
+    writeCart(cart, store)
     expect(readCart(store)).toEqual(cart)
   })
 })

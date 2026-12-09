@@ -9,8 +9,8 @@ npm install     # also installs the git hooks
 npm run dev
 ```
 
-Requires Node 20+ (built on Node 26). `npm install` runs `lefthook install`, so the
-hooks are active immediately — there is nothing else to configure.
+Requires Node 22.22.2 or newer (built on Node 26). The test stack (Vitest 5, jsdom 31) does not run on Node 20. `npm install` runs `lefthook install`, so the hooks are
+active immediately — there is nothing else to configure.
 
 ## Commits
 

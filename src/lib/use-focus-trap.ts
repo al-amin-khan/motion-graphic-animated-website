@@ -11,6 +11,7 @@ export function useFocusTrap(
   initialFocus?: RefObject<HTMLElement | null>,
 ) {
   const escapeRef = useRef(onEscape)
+  const releasingRef = useRef(false)
 
   useEffect(() => {
     escapeRef.current = onEscape
@@ -20,22 +21,32 @@ export function useFocusTrap(
     if (!active) return
 
     const focusables = () => Array.from(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
+    const firstFocusable = () => initialFocus?.current ?? focusables()[0]
 
-    ;(initialFocus?.current ?? focusables()[0])?.focus()
+    firstFocusable()?.focus()
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
+        releasingRef.current = true
         escapeRef.current()
+        queueMicrotask(() => {
+          releasingRef.current = false
+        })
         return
       }
       if (event.key !== 'Tab') return
 
       const items = focusables()
       if (items.length === 0) return
+      if (!ref.current?.contains(document.activeElement)) {
+        event.preventDefault()
+        items[0].focus()
+        return
+      }
+
       const first = items[0]
       const last = items[items.length - 1]
-
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault()
         last.focus()
@@ -45,7 +56,18 @@ export function useFocusTrap(
       }
     }
 
+    const onFocusIn = (event: FocusEvent) => {
+      if (releasingRef.current) return
+      const target = event.target
+      if (target instanceof Node && ref.current?.contains(target)) return
+      firstFocusable()?.focus()
+    }
+
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    document.addEventListener('focusin', onFocusIn)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('focusin', onFocusIn)
+    }
   }, [active, ref, initialFocus])
 }
