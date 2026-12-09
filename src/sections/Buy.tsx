@@ -6,17 +6,13 @@ import { Button } from '../components/ui/Button'
 import { Icon } from '../components/ui/Icons'
 import { Stars } from '../components/ui/Stars'
 import { useShop } from '../context/shop-context'
-import { PRICE, getVariant } from '../data/site'
-
-const PERKS = [
-  'Free carbon-neutral shipping over $50',
-  '30-day happy guarantee, no questions',
-  'Lifetime warranty on cap and seals',
-  'Ships plastic-free from Lisbon in 1–2 days',
-]
+import { CHECKOUT_COPY, PERKS, PRICE, getVariant } from '../data/site'
+import { subtotal } from '../lib/cart'
+import { startCheckout } from '../lib/start-checkout'
 
 export function Buy() {
-  const { variantKey, setVariantKey, addToCart } = useShop()
+  const { variantKey, setVariantKey, addToCart, cart } = useShop()
+  const [busy, setBusy] = useState(false)
   const variant = getVariant(variantKey)
   const [qty, setQty] = useState(1)
   const [toast, setToast] = useState<string | null>(null)
@@ -34,9 +30,29 @@ export function Buy() {
     timer.current = window.setTimeout(() => setToast(null), 3800)
   }
 
+  const handleCheckout = async () => {
+    if (cart.lines.length === 0) {
+      notify(CHECKOUT_COPY.emptyCart)
+      return
+    }
+    setBusy(true)
+    try {
+      await startCheckout(cart.lines)
+    } catch (cause) {
+      notify(cause instanceof Error ? cause.message : CHECKOUT_COPY.error)
+      setBusy(false)
+    }
+  }
+
   const handleAdd = () => {
-    addToCart(qty)
-    notify(`Added ${qty} × ${variant.name} to your bag.`)
+    const current = cart.lines.find((line) => line.key === variantKey)?.qty ?? 0
+    const added = Math.min(qty, Math.max(0, 9 - current))
+    if (added === 0) {
+      notify(`Your bag already has the max of 9 ${variant.name}.`)
+      return
+    }
+    addToCart(added)
+    notify(`Added ${added} × ${variant.name} to your bag.`)
   }
 
   return (
@@ -159,6 +175,16 @@ export function Buy() {
               <Button size="lg" className="min-w-[12rem] flex-1" onClick={handleAdd}>
                 Add {qty > 1 ? `${qty} ` : ''}to bag · ${PRICE * qty}
                 <Icon name="bag" className="size-4" />
+              </Button>
+              <Button
+                variant="cream"
+                size="lg"
+                className="min-w-[11rem]"
+                disabled={busy || cart.lines.length === 0}
+                onClick={handleCheckout}
+              >
+                {busy ? CHECKOUT_COPY.opening : CHECKOUT_COPY.buttonLabel(subtotal(cart, PRICE))}
+                <Icon name="arrow" className="size-4" />
               </Button>
             </div>
 

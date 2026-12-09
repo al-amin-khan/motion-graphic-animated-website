@@ -6,11 +6,25 @@ import { Icon } from './Icons'
 type AccordionItem = {
   q: string
   a: string
+  id?: string
 }
 
-export function Accordion({ items }: { items: AccordionItem[] }) {
-  const [openIndex, setOpenIndex] = useState<number>(0)
+type AccordionProps = {
+  items: AccordionItem[]
+  openIndex?: number
+  onOpenChange?: (index: number) => void
+}
+
+export function Accordion({ items, openIndex: controlledIndex, onOpenChange }: AccordionProps) {
+  const [internalIndex, setInternalIndex] = useState<number>(0)
+  const openIndex = controlledIndex ?? internalIndex
   const baseId = useId()
+
+  const toggle = (index: number) => {
+    const next = openIndex === index ? -1 : index
+    if (controlledIndex === undefined) setInternalIndex(next)
+    onOpenChange?.(next)
+  }
 
   return (
     <div className="border-t-2 border-ink/10">
@@ -20,14 +34,18 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
         const panelId = `${baseId}-panel-${index}`
 
         return (
-          <div key={item.q} className="border-b-2 border-ink/10">
+          <div
+            key={item.q}
+            id={item.id ? `faq-${item.id}` : undefined}
+            className="border-b-2 border-ink/10"
+          >
             <h3>
               <button
                 id={buttonId}
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                onClick={() => setOpenIndex(isOpen ? -1 : index)}
+                onClick={() => toggle(index)}
                 className="group flex w-full items-center justify-between gap-6 py-5 text-left"
               >
                 <span className="font-display text-lg font-bold tracking-tight text-ink sm:text-xl">

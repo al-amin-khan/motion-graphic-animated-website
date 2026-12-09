@@ -18,6 +18,9 @@ pre-commit:
       glob: '*.{ts,tsx}'
       run: npx oxlint {staged_files}
 
+    - name: test
+      run: npm test
+
     - name: typecheck
       glob: '*.{ts,tsx}'
       run: npm run typecheck

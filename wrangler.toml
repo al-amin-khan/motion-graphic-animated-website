@@ -3,3 +3,10 @@
 # Docs: https://developers.cloudflare.com/pages/functions/wrangler-configuration/
 name = "hapi-bottle"
 pages_build_output_dir = "dist"
+
+# Orders, admin sessions and login counters live in one KV namespace.
+# The id below is the production namespace; `npm run deploy` uploads with this binding,
+# and the same namespace is used by the preview environment.
+[[kv_namespaces]]
+binding = "HAPI_ORDERS"
+id = "49d1403d3b49487f91dd94d5e1d3acec"

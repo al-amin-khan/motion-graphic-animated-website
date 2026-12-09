@@ -9,8 +9,8 @@ npm install     # also installs the git hooks
 npm run dev
 ```
 
-Requires Node 20+ (built on Node 26). `npm install` runs `lefthook install`, so the
-hooks are active immediately — there is nothing else to configure.
+Requires Node 22.22.2 or newer (built on Node 26). The test stack (Vitest 5, jsdom 31) does not run on Node 20. `npm install` runs `lefthook install`, so the hooks are
+active immediately — there is nothing else to configure.
 
 ## Commits
 
@@ -44,8 +44,12 @@ a failure — fix the failure.
 
 ## Branches
 
-Trunk-based: `main` is always releasable. Short-lived branches named
-`feat/<thing>`, `fix/<thing>`, `chore/<thing>`. Rebase before merging.
+`develop` is the default branch and the integration branch for all work. Cut a
+short-lived branch from it — `feat/<thing>`, `fix/<thing>`, `test/<thing>`,
+`perf/<thing>`, `chore/<thing>` — and merge back into `develop`. Rebase before
+merging. `main` is deployment-only: it receives merges from `develop` when a
+release is deployed, and releases are tagged there (`cog.toml` whitelists
+`main`). Do not commit directly to `main`.
 
 ## Releases
 
@@ -64,4 +68,9 @@ npm run changelog    # print the changelog for the current history
 ## Style
 
 Prettier owns formatting (`npm run format`). `src/index.css` holds the design tokens —
-prefer them over arbitrary values. Copy lives in `src/data/site.ts`.
+prefer them over arbitrary values. All marketing copy, section headings and content
+arrays live in `src/data/site.ts`; only functional strings such as `aria-label`s and
+button state text may stay co-located in components.
+
+Tests live next to the code they cover or in `src/test/` for pure logic. Write the
+failing test first, then the implementation; `npm test` runs the suite.

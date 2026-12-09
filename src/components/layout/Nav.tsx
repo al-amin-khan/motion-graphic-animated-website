@@ -1,8 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useShop } from '../../context/shop-context'
+import { PRICE } from '../../data/site'
 import { cn } from '../../lib/cn'
 import { scrollToId, scrollToTop, setScrollLocked } from '../../lib/scroll'
+import { useFocusTrap } from '../../lib/use-focus-trap'
 import { Logo } from '../brand/Logo'
 import { MiloSticker } from '../brand/Milo'
 import { Button } from '../ui/Button'
@@ -16,7 +18,7 @@ const LINKS = [
 ]
 
 export function Nav() {
-  const { cartCount } = useShop()
+  const { cartCount, openCart } = useShop()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -32,13 +34,6 @@ export function Nav() {
 
   useEffect(() => {
     setScrollLocked(open)
-    if (open) {
-      const timer = window.setTimeout(() => closeRef.current?.focus(), 60)
-      return () => {
-        window.clearTimeout(timer)
-        setScrollLocked(false)
-      }
-    }
     return () => setScrollLocked(false)
   }, [open])
 
@@ -47,6 +42,8 @@ export function Nav() {
     triggerRef.current?.focus()
   }
 
+  useFocusTrap(dialogRef, open, closeMenu, closeRef)
+
   const navigate = (id: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault()
     if (open) {
@@ -54,31 +51,6 @@ export function Nav() {
       window.setTimeout(() => scrollToId(id), 80)
     } else {
       scrollToId(id)
-    }
-  }
-
-  const onDialogKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      closeMenu()
-      return
-    }
-    if (event.key !== 'Tab') return
-
-    const focusables = dialogRef.current?.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled])',
-    )
-    if (!focusables || focusables.length === 0) return
-
-    const first = focusables[0]
-    const last = focusables[focusables.length - 1]
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault()
-      first.focus()
     }
   }
 
@@ -127,7 +99,10 @@ export function Nav() {
         <div className="flex items-center gap-2">
           <a
             href="#buy"
-            onClick={navigate('buy')}
+            onClick={(event) => {
+              event.preventDefault()
+              openCart(event.currentTarget)
+            }}
             className="relative grid size-10 place-items-center rounded-full border-2 border-ink bg-cream transition-transform hover:-translate-y-0.5"
             aria-label={`Shopping bag, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
           >
@@ -150,7 +125,7 @@ export function Nav() {
           </a>
 
           <Button size="sm" className="hidden sm:inline-flex" onClick={() => scrollToId('buy')}>
-            Buy — $42
+            Buy — ${PRICE}
           </Button>
 
           <button
@@ -175,7 +150,6 @@ export function Nav() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            onKeyDown={onDialogKeyDown}
             initial={{ opacity: 0, y: -18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -18 }}
@@ -224,7 +198,7 @@ export function Nav() {
                   window.setTimeout(() => scrollToId('buy'), 80)
                 }}
               >
-                Buy the bottle — $42
+                Buy the bottle — ${PRICE}
               </Button>
               <div className="mt-6 flex items-center gap-3">
                 <MiloSticker className="size-14" />
