@@ -1,5 +1,6 @@
 import { buildOrderEmail } from '../../../src/lib/email'
 import {
+  normalizeAddress,
   orderKey,
   parseOrder,
   serializeOrder,
@@ -86,7 +87,9 @@ export async function onRequestPost({
     amountTotal: session.amount_total ?? draft.amountTotal,
     currency: session.currency ?? draft.currency,
     email: session.customer_details?.email,
-    address: shipping ? { ...(shipping.address ?? {}), name: shipping.name } : undefined,
+    address: shipping
+      ? normalizeAddress({ ...(shipping.address ?? {}), name: shipping.name })
+      : undefined,
     eventId: event.id,
     emailStatus: 'pending',
   }

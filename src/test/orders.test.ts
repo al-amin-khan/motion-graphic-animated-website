@@ -43,6 +43,27 @@ describe('orders', () => {
     })
   })
 
+  it('keeps an order whose address parts are null', () => {
+    const parsed = parseOrder(
+      JSON.stringify({
+        ...ORDER,
+        address: {
+          name: 'Marta Beispiel',
+          line1: 'Torstraße 12',
+          line2: null,
+          city: 'Berlin',
+          country: 'DE',
+        },
+      }),
+    )
+    expect(parsed?.address).toEqual({
+      name: 'Marta Beispiel',
+      line1: 'Torstraße 12',
+      city: 'Berlin',
+      country: 'DE',
+    })
+  })
+
   it('rejects malformed stored records', () => {
     expect(parseOrder(null)).toBeNull()
     expect(parseOrder('not json')).toBeNull()
