@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Wrangler's local build state (dev server bundles, function output)
+.wrangler
+
 # TypeScript incremental build caches
 *.tsbuildinfo
 # Local secrets for pushing to Cloudflare Pages (never committed)
