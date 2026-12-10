@@ -229,6 +229,37 @@ describe('stripe webhook function', () => {
     expect(body.html).toContain('1 Main St')
   })
 
+  it('drops blank address parts instead of hiding the order', async () => {
+    const store = fakeStore({ [orderKey('cs_test_1')]: serializeOrder(DRAFT) })
+    const payload = event('checkout.session.completed', {
+      payment_status: 'paid',
+      amount_total: 8400,
+      currency: 'usd',
+      customer_details: { email: 'buyer@example.com' },
+      collected_information: {
+        shipping_details: {
+          name: 'Ada Lovelace',
+          address: { line1: '1 Main St', line2: null, city: 'Berlin', country: 'DE' },
+        },
+      },
+    })
+
+    const response = await webhook({
+      request: webhookRequest(payload, signed(payload)),
+      env: env(store),
+    })
+
+    expect(response.status).toBe(200)
+    const stored = store.data.get(orderKey('cs_test_1'))
+    expect(stored).not.toContain('null')
+    expect(parseOrder(stored ?? null)?.address).toEqual({
+      line1: '1 Main St',
+      city: 'Berlin',
+      country: 'DE',
+      name: 'Ada Lovelace',
+    })
+  })
+
   it('accepts the legacy top-level shipping_details shape', async () => {
     const store = fakeStore({ [orderKey('cs_test_1')]: serializeOrder(DRAFT) })
     await webhook({ request: webhookRequest(LEGACY_EVENT, signed(LEGACY_EVENT)), env: env(store) })

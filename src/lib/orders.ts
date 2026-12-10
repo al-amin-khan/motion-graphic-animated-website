@@ -64,11 +64,16 @@ function isCartLine(value: unknown): value is CartLine {
   )
 }
 
-function isOrderAddress(value: unknown): value is OrderAddress {
-  if (typeof value !== 'object' || value === null) return false
-  return Object.values(value as Record<string, unknown>).every(
-    (part) => part === undefined || typeof part === 'string',
-  )
+/**
+ * Stripe sends `null` for address parts the buyer left blank, so reduce an address to its
+ * real, non-blank strings. Records written before this normalisation still contain nulls.
+ */
+export function normalizeAddress(address: Record<string, unknown>): OrderAddress {
+  const normalized: OrderAddress = {}
+  for (const [key, value] of Object.entries(address)) {
+    if (typeof value === 'string' && value.trim() !== '') normalized[key] = value
+  }
+  return normalized
 }
 
 /** Parses a stored record defensively: one malformed row must not break the order list. */
@@ -94,7 +99,13 @@ export function parseOrder(raw: string | null): OrderRecord | null {
     if (typeof parsed.paymentStatus !== 'string' || parsed.paymentStatus.length === 0) return null
     if (!EMAIL_STATUSES.has(parsed.emailStatus as OrderRecord['emailStatus'])) return null
     if (parsed.email !== undefined && typeof parsed.email !== 'string') return null
-    if (parsed.address !== undefined && !isOrderAddress(parsed.address)) return null
+    if (parsed.address !== undefined) {
+      if (typeof parsed.address !== 'object' || parsed.address === null) return null
+      return {
+        ...(parsed as OrderRecord),
+        address: normalizeAddress(parsed.address as Record<string, unknown>),
+      }
+    }
     return parsed as OrderRecord
   } catch {
     return null
