@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   constantTimeEqual,
   hashPassword,
+  isPasswordHashConfigured,
   sessionCookie,
   sessionTokenFromCookie,
   sha256Hex,
@@ -25,6 +26,13 @@ describe('auth helpers', () => {
     )
     await expect(verifyPassword('correct horse', hash)).resolves.toBe(true)
     await expect(verifyPassword('wrong', hash)).resolves.toBe(false)
+  })
+
+  it('rejects hashes above the runtime iteration cap', () => {
+    const salt = randomBytes(16).toString('base64')
+    const hash = Buffer.alloc(32).toString('base64')
+    expect(isPasswordHashConfigured(`pbkdf2$100000$${salt}$${hash}`)).toBe(true)
+    expect(isPasswordHashConfigured(`pbkdf2$310000$${salt}$${hash}`)).toBe(false)
   })
 
   it('hashes values with sha256', async () => {

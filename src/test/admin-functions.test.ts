@@ -139,7 +139,7 @@ describe('admin login', () => {
   it('returns 503 for a malformed password hash', async () => {
     const response = await login({
       request: loginRequest('secret'),
-      env: env(fakeStore(), { ADMIN_PASSWORD_HASH: 'pbkdf2$310000$YOUR_BASE64_SALT$YOUR_HASH' }),
+      env: env(fakeStore(), { ADMIN_PASSWORD_HASH: 'pbkdf2$100000$YOUR_BASE64_SALT$YOUR_HASH' }),
     })
     expect(response.status).toBe(503)
   })

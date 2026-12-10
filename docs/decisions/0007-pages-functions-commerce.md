@@ -37,6 +37,10 @@ Resend credentials, plus the KV binding, are deployment configuration the owner 
 - Order, session and counter records carry explicit KV TTLs (90 days, 24 hours and 15
   minutes). The dashboard follows KV list cursors so the 1,000-key page limit cannot hide
   older orders.
+- Workers' Web Crypto rejects PBKDF2 above 100,000 iterations, and the rejection is
+  swallowed by `verifyPassword`, which would turn a too-strong hash into a silent 401.
+  `parsePasswordHash` therefore rejects out-of-range counts so the login reports 503
+  (unconfigured) instead, and `npm run hash:password` generates 100,000 iterations.
 - Cloudflare applies `_headers` to static assets, not to Pages Functions responses.
   `functions/json.ts` therefore sets `Cache-Control: no-store` itself; `_headers` covers
   the `/admin` shell and adds `X-Robots-Tag: noindex`.
