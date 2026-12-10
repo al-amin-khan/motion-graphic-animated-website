@@ -4,6 +4,12 @@
 name = "hapi-bottle"
 pages_build_output_dir = "dist"
 
+# Pages Functions use Web Crypto and fetch directly, but Wrangler's Node-compatible
+# polyfills (unenv) import node:stream. Without this flag the upload is rejected with
+# "No such module node:stream", even though the bundle compiles locally.
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+
 # Orders, admin sessions and login counters live in one KV namespace.
 # The id below is the production namespace; `npm run deploy` uploads with this binding,
 # and the same namespace is used by the preview environment.

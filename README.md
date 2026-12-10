@@ -124,6 +124,8 @@ orders are unavailable rather than faking success.
    `npx wrangler pages secret put <NAME> --project-name hapi-bottle`. None are committed.
 3. **Admin password.** Generate a hash with `npm run hash:password -- "<your password>"`
    and store the result in `ADMIN_PASSWORD_HASH`. Changing it invalidates all sessions.
+   Workers' Web Crypto caps PBKDF2 at 100,000 iterations, so that is the count the script
+   uses; a higher count parses locally but makes login fail once deployed.
    Sign in at `/admin`. Sessions last 24 hours; five failed attempts per IP in 15 minutes
    are blocked. The dashboard is disallowed in `robots.txt` and served with
    `X-Robots-Tag: noindex`.

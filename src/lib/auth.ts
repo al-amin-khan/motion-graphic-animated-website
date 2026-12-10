@@ -22,11 +22,24 @@ function fromBase64(value: string): Uint8Array<ArrayBuffer> | null {
 
 type ParsedPasswordHash = { iterations: number; salt: string; hash: Uint8Array<ArrayBuffer> }
 
+const MIN_ITERATIONS = 10000
+/**
+ * Workers' Web Crypto refuses PBKDF2 above 100,000 iterations ("iteration counts above
+ * 100000 are not supported"), and the rejection is swallowed by `verifyPassword`. Treating
+ * an over-limit hash as unconfigured surfaces it as a 503 instead of a misleading 401.
+ */
+const MAX_ITERATIONS = 100000
+
 function parsePasswordHash(stored: string): ParsedPasswordHash | null {
   const [scheme, iterations, salt, hash] = stored.split('$')
   if (scheme !== 'pbkdf2' || !iterations || !salt || !hash) return null
   const parsedIterations = Number(iterations)
-  if (!Number.isInteger(parsedIterations) || parsedIterations < 10000) return null
+  if (
+    !Number.isInteger(parsedIterations) ||
+    parsedIterations < MIN_ITERATIONS ||
+    parsedIterations > MAX_ITERATIONS
+  )
+    return null
   const saltBytes = fromBase64(salt)
   const hashBytes = fromBase64(hash)
   if (!saltBytes || saltBytes.length === 0 || !hashBytes || hashBytes.length !== 32) return null

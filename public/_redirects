@@ -1,4 +1,5 @@
-# Let a direct visit to /admin (with or without a trailing path) load the app shell;
-# the client picks the admin view.
-/admin     /index.html  200
-/admin/*   /index.html  200
+# Serve the app shell for /admin and anything under it; the client picks the admin view.
+# Rewrite to "/" rather than "/index.html": Cloudflare canonicalises .html targets into a
+# 308 redirect, which makes the rule loop and get ignored.
+/admin     /  200
+/admin/*   /  200

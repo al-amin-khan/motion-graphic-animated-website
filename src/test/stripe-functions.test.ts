@@ -34,7 +34,7 @@ function env(store: ReturnType<typeof fakeStore>, overrides: Partial<Env> = {}):
   return {
     STRIPE_SECRET_KEY: 'sk_test_1',
     STRIPE_WEBHOOK_SECRET: 'whsec_test',
-    ADMIN_PASSWORD_HASH: 'pbkdf2$310000$c2FsdA==$aGFzaA==',
+    ADMIN_PASSWORD_HASH: 'pbkdf2$100000$c2FsdA==$aGFzaA==',
     RESEND_API_KEY: 're_test',
     ORDER_FROM_EMAIL: 'HAPI <orders@example.com>',
     HAPI_ORDERS: store,
